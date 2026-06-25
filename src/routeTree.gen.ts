@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PoultryRouteImport } from './routes/poultry'
 import { Route as LivestockRouteImport } from './routes/livestock'
 import { Route as CropsRouteImport } from './routes/crops'
+import { Route as ApicultureRouteImport } from './routes/apiculture'
 import { Route as IndexRouteImport } from './routes/index'
 
 const PoultryRoute = PoultryRouteImport.update({
@@ -29,6 +30,11 @@ const CropsRoute = CropsRouteImport.update({
   path: '/crops',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApicultureRoute = ApicultureRouteImport.update({
+  id: '/apiculture',
+  path: '/apiculture',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -37,12 +43,14 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/apiculture': typeof ApicultureRoute
   '/crops': typeof CropsRoute
   '/livestock': typeof LivestockRoute
   '/poultry': typeof PoultryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/apiculture': typeof ApicultureRoute
   '/crops': typeof CropsRoute
   '/livestock': typeof LivestockRoute
   '/poultry': typeof PoultryRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/apiculture': typeof ApicultureRoute
   '/crops': typeof CropsRoute
   '/livestock': typeof LivestockRoute
   '/poultry': typeof PoultryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/crops' | '/livestock' | '/poultry'
+  fullPaths: '/' | '/apiculture' | '/crops' | '/livestock' | '/poultry'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/crops' | '/livestock' | '/poultry'
-  id: '__root__' | '/' | '/crops' | '/livestock' | '/poultry'
+  to: '/' | '/apiculture' | '/crops' | '/livestock' | '/poultry'
+  id: '__root__' | '/' | '/apiculture' | '/crops' | '/livestock' | '/poultry'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApicultureRoute: typeof ApicultureRoute
   CropsRoute: typeof CropsRoute
   LivestockRoute: typeof LivestockRoute
   PoultryRoute: typeof PoultryRoute
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CropsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apiculture': {
+      id: '/apiculture'
+      path: '/apiculture'
+      fullPath: '/apiculture'
+      preLoaderRoute: typeof ApicultureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApicultureRoute: ApicultureRoute,
   CropsRoute: CropsRoute,
   LivestockRoute: LivestockRoute,
   PoultryRoute: PoultryRoute,
