@@ -9,10 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PoultryRouteImport } from './routes/poultry'
 import { Route as LivestockRouteImport } from './routes/livestock'
 import { Route as CropsRouteImport } from './routes/crops'
 import { Route as IndexRouteImport } from './routes/index'
 
+const PoultryRoute = PoultryRouteImport.update({
+  id: '/poultry',
+  path: '/poultry',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LivestockRoute = LivestockRouteImport.update({
   id: '/livestock',
   path: '/livestock',
@@ -33,34 +39,45 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/crops': typeof CropsRoute
   '/livestock': typeof LivestockRoute
+  '/poultry': typeof PoultryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/crops': typeof CropsRoute
   '/livestock': typeof LivestockRoute
+  '/poultry': typeof PoultryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/crops': typeof CropsRoute
   '/livestock': typeof LivestockRoute
+  '/poultry': typeof PoultryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/crops' | '/livestock'
+  fullPaths: '/' | '/crops' | '/livestock' | '/poultry'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/crops' | '/livestock'
-  id: '__root__' | '/' | '/crops' | '/livestock'
+  to: '/' | '/crops' | '/livestock' | '/poultry'
+  id: '__root__' | '/' | '/crops' | '/livestock' | '/poultry'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CropsRoute: typeof CropsRoute
   LivestockRoute: typeof LivestockRoute
+  PoultryRoute: typeof PoultryRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/poultry': {
+      id: '/poultry'
+      path: '/poultry'
+      fullPath: '/poultry'
+      preLoaderRoute: typeof PoultryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/livestock': {
       id: '/livestock'
       path: '/livestock'
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CropsRoute: CropsRoute,
   LivestockRoute: LivestockRoute,
+  PoultryRoute: PoultryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
