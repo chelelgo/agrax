@@ -8,6 +8,9 @@ import {
   Store,
   Wallet,
   Leaf,
+  TreePine,
+  Wheat,
+  Truck,
 } from "lucide-react";
 import { useRole } from "@/lib/role-context";
 import { roles } from "@/lib/mock-data";
@@ -22,9 +25,12 @@ import {
 const nav = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/livestock", label: "Livestock", icon: Beef },
-  { to: "/crops", label: "Crops & Plots", icon: Sprout },
-  { to: "/poultry", label: "Poultry", icon: Egg },
-  { to: "/apiculture", label: "Apiculture", icon: Hexagon },
+  { to: "/crops", label: "Crops & Acres", icon: Sprout },
+  { to: "/orchards", label: "Orchards & Nursery", icon: TreePine },
+  { to: "/poultry", label: "Poultry Lifecycle", icon: Egg },
+  { to: "/apiculture", label: "Apiary Ecosystem", icon: Hexagon },
+  { to: "/feed", label: "Feed Inventory", icon: Wheat },
+  { to: "/sales", label: "Sales & Dispatch", icon: Truck },
   { to: "/finance", label: "Agri-Finance", icon: Wallet },
   { to: "/marketplace", label: "Marketplace", icon: Store },
 ];
