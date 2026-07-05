@@ -18,7 +18,7 @@ export function PlaceholderPage({
       <PageHeader
         title={title}
         subtitle={description}
-        actions={
+        action={
           <Badge className="bg-honey/20 text-honey-foreground hover:bg-honey/20 border-honey/30">
             <Construction className="mr-1 h-3 w-3" />
             Coming Soon
