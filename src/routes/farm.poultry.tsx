@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend, LineChart, Line, ReferenceLine } from "recharts";
 
-export const Route = createFileRoute("/poultry")({
+export const Route = createFileRoute("/farm/poultry")({
   head: () => ({ meta: [{ title: "Poultry Lifecycle · AgriOS" }, { name: "description", content: "Full flock lifecycle, egg matrix, and silent-production analytics." }] }),
   component: PoultryPage,
 });

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export const Route = createFileRoute("/apiculture")({
+export const Route = createFileRoute("/farm/apiary")({
   head: () => ({ meta: [{ title: "Apiary Ecosystem · AgriOS" }, { name: "description", content: "Colony registry, forage log, and multi-extract harvest." }] }),
   component: ApiculturePage,
 });

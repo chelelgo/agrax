@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export const Route = createFileRoute("/livestock")({
+export const Route = createFileRoute("/farm/livestock/animals")({
   head: () => ({ meta: [{ title: "Livestock · AgriOS" }, { name: "description", content: "Individual animal tracking, health logs, and FCR." }] }),
   component: LivestockPage,
 });
