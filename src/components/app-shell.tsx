@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           return (
             <Link
               key={m.key}
-              to={to}
+              to={to as any}
               className={`flex flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-medium transition-colors ${
                 isActive ? "text-primary" : "text-muted-foreground"
               }`}

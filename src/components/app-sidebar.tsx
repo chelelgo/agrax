@@ -269,7 +269,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
           return (
             <Link
               key={m.key}
-              to={firstLeaf ?? "/"}
+              to={(firstLeaf ?? "/") as any}
               onClick={onNavigate}
               className={cls}
             >
