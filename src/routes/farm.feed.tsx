@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
-export const Route = createFileRoute("/feed")({
+export const Route = createFileRoute("/farm/feed")({
   head: () => ({ meta: [{ title: "Feed Inventory · AgriOS" }, { name: "description", content: "Central feed depletion engine across livestock and poultry." }] }),
   component: FeedPage,
 });

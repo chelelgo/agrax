@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/finance")({
+export const Route = createFileRoute("/business/finances/revenue")({
   head: () => ({ meta: [{ title: "Agri-Finance · AgriOS" }, { name: "description", content: "Agri-credit scoring, cash flow and input loans." }] }),
   component: FinancePage,
 });

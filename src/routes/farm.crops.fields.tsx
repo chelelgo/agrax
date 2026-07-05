@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/crops")({
+export const Route = createFileRoute("/farm/crops/fields")({
   head: () => ({ meta: [{ title: "Crops & Acres · AgriOS" }, { name: "description", content: "Land prep, lifecycle pipeline, and acre-level financial tracking." }] }),
   component: CropsPage,
 });
