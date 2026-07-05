@@ -1,15 +1,17 @@
 import { useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { Menu, Bell, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { AppSidebar } from "./app-sidebar";
+import { AppSidebar, topModules, useActiveModule } from "./app-sidebar";
 import { VoiceLogger } from "./voice-logger";
 import { useRole } from "@/lib/role-context";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { role } = useRole();
+  const active = useActiveModule();
 
   return (
     <div className="flex min-h-screen w-full bg-background">
@@ -26,7 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="p-0 w-64 bg-sidebar text-sidebar-foreground border-sidebar-border">
+            <SheetContent side="left" className="p-0 w-72 bg-sidebar text-sidebar-foreground border-sidebar-border overflow-y-auto">
               <AppSidebar onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
@@ -50,10 +52,44 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+        <main className="flex-1 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-8">{children}</main>
       </div>
 
       <VoiceLogger />
+
+      {/* Mobile bottom tab bar */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-6 border-t border-border bg-background/95 backdrop-blur md:hidden">
+        {topModules.map((m) => {
+          const isActive = active.key === m.key;
+          const Icon = m.icon;
+          const to = m.to ?? firstLeaf(m);
+          return (
+            <Link
+              key={m.key}
+              to={to}
+              className={`flex flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-medium transition-colors ${
+                isActive ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              <Icon className={`h-5 w-5 ${isActive ? "text-primary" : ""}`} />
+              <span className="truncate max-w-full">{m.label.split(" ")[0]}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
+}
+
+function firstLeaf(m: (typeof topModules)[number]): string {
+  const walk = (items: any[]): string | undefined => {
+    for (const i of items) {
+      if (i.children) {
+        const r = walk(i.children);
+        if (r) return r;
+      } else if (i.to) return i.to;
+    }
+    return undefined;
+  };
+  return walk(m.children ?? []) ?? "/";
 }
