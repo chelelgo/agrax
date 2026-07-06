@@ -34,12 +34,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Sheet>
 
           <div className="hidden items-center gap-2 md:flex">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground/70">
+            <span className="text-[13px] font-medium text-foreground">
               {active.label}
-            </span>
-            <span className="h-3 w-px bg-border" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/50">
-              {active.code}/06
             </span>
           </div>
 
