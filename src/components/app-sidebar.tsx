@@ -1,40 +1,30 @@
-import { useMemo } from "react";
+import { Fragment, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   Bell,
-  Sprout,
-  Briefcase,
-  Brain,
-  Users,
   Beef,
-  Wheat,
+  Sprout,
   TreePine,
   Egg,
   Hexagon,
-  Tractor,
-  AlertTriangle,
   Package,
-  FileBarChart2,
+  Tractor,
+  ShoppingBasket,
   Truck,
   Boxes,
   Wallet,
   Store,
-  Bot,
   Sparkles,
+  Bot,
   ScanLine,
   LineChart,
+  Users,
   CalendarCheck,
-  ChevronRight,
-  Users2,
-  HeartPulse,
-  GitBranch,
-  Milk,
-  Scissors,
-  Syringe,
-  Layers,
-  Leaf,
-  MapPin,
+  ChevronDown,
+  Settings,
+  LogOut,
+  HelpCircle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useRole } from "@/lib/role-context";
@@ -46,304 +36,260 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 
-type NavLeaf = { to: string; label: string; icon: LucideIcon };
-type NavParent = { label: string; icon: LucideIcon; children: (NavLeaf | NavParent)[] };
-type NavItem = NavLeaf | NavParent;
-
-const isParent = (n: NavItem): n is NavParent => "children" in n;
-
-export type TopModule = {
+type NavLeaf = { kind: "leaf"; to: string; label: string; badge?: string | number };
+type NavGroup = {
+  kind: "group";
   key: string;
-  to?: string;
   label: string;
   icon: LucideIcon;
-  matchPrefix?: string;
-  children?: NavItem[];
-  code: string;
+  children: { to: string; label: string }[];
 };
+type NavTop = {
+  kind: "top";
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  badge?: string | number;
+};
+type NavSection = { kind: "section"; label: string };
+type SidebarItem = NavTop | NavSection | NavGroup | (NavLeaf & { icon: LucideIcon });
 
-export const topModules: TopModule[] = [
-  { key: "dashboard", to: "/", label: "Dashboard", icon: LayoutDashboard, code: "01" },
-  { key: "tasks", to: "/tasks", label: "Tasks & Alerts", icon: Bell, matchPrefix: "/tasks", code: "02" },
+export const sidebarItems: SidebarItem[] = [
+  { kind: "top", to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { kind: "top", to: "/tasks", label: "Tasks & alerts", icon: Bell, badge: 4 },
+
+  { kind: "section", label: "Farm" },
   {
-    key: "farm",
-    label: "Farm",
+    kind: "group",
+    key: "livestock",
+    label: "Livestock",
+    icon: Beef,
+    children: [
+      { to: "/farm/livestock/animals", label: "Animals" },
+      { to: "/farm/livestock/groups", label: "Groups" },
+      { to: "/farm/livestock/health", label: "Health" },
+      { to: "/farm/livestock/breeding", label: "Breeding" },
+      { to: "/farm/livestock/production/dairy", label: "Production" },
+      { to: "/farm/livestock/medication", label: "Medication" },
+    ],
+  },
+  {
+    kind: "group",
+    key: "crops",
+    label: "Crops & acres",
     icon: Sprout,
-    matchPrefix: "/farm",
-    code: "03",
     children: [
-      {
-        label: "Livestock",
-        icon: Beef,
-        children: [
-          { to: "/farm/livestock/animals", label: "Animals", icon: Beef },
-          { to: "/farm/livestock/groups", label: "Groups", icon: Users2 },
-          { to: "/farm/livestock/health", label: "Health", icon: HeartPulse },
-          { to: "/farm/livestock/breeding", label: "Breeding", icon: GitBranch },
-          {
-            label: "Production",
-            icon: Milk,
-            children: [
-              { to: "/farm/livestock/production/dairy", label: "Dairy Production", icon: Milk },
-              { to: "/farm/livestock/production/eggs", label: "Egg Production", icon: Egg },
-              { to: "/farm/livestock/production/wool-meat", label: "Wool & Meat", icon: Scissors },
-            ],
-          },
-          { to: "/farm/livestock/medication", label: "Medication", icon: Syringe },
-        ],
-      },
-      {
-        label: "Crops & Acres",
-        icon: Sprout,
-        children: [
-          { to: "/farm/crops/fields", label: "Fields & Plots", icon: MapPin },
-          { to: "/farm/crops/lifecycle", label: "Crop Lifecycle", icon: Layers },
-          { to: "/farm/crops/diseases", label: "Diseases & Treatment", icon: ScanLine },
-        ],
-      },
-      { to: "/farm/orchards", label: "Orchard & Nursery", icon: TreePine },
-      { to: "/farm/poultry", label: "Poultry Lifecycle", icon: Egg },
-      { to: "/farm/apiary", label: "Apiary Ecosystem", icon: Hexagon },
-      { to: "/farm/feed", label: "Feed Inventory", icon: Wheat },
-      { to: "/farm/assets", label: "Farm Assets", icon: Tractor },
-      { to: "/farm/events", label: "Events & Incidents", icon: AlertTriangle },
-      { to: "/farm/harvests", label: "Harvests", icon: Package },
-      { to: "/farm/reports", label: "Farm Reports", icon: FileBarChart2 },
+      { to: "/farm/crops/fields", label: "Fields & plots" },
+      { to: "/farm/crops/lifecycle", label: "Crop lifecycle" },
+      { to: "/farm/crops/diseases", label: "Diseases & treatment" },
     ],
   },
+  { kind: "leaf", to: "/farm/orchards", label: "Orchard & nursery", icon: TreePine },
+  { kind: "leaf", to: "/farm/poultry", label: "Poultry lifecycle", icon: Egg },
+  { kind: "leaf", to: "/farm/apiary", label: "Apiary ecosystem", icon: Hexagon },
+  { kind: "leaf", to: "/farm/feed", label: "Feed inventory", icon: Package },
+  { kind: "leaf", to: "/farm/assets", label: "Farm assets", icon: Tractor },
+  { kind: "leaf", to: "/farm/harvests", label: "Harvests", icon: ShoppingBasket },
+
+  { kind: "section", label: "Business" },
+  { kind: "leaf", to: "/business/sales", label: "Sales & dispatch", icon: Truck },
+  { kind: "leaf", to: "/business/stock", label: "Stock & procurement", icon: Boxes },
   {
-    key: "business",
-    label: "Business",
-    icon: Briefcase,
-    matchPrefix: "/business",
-    code: "04",
+    kind: "group",
+    key: "finances",
+    label: "Finances",
+    icon: Wallet,
     children: [
-      { to: "/business/sales", label: "Sales & Dispatch", icon: Truck },
-      { to: "/business/stock", label: "Stock & Procurement", icon: Boxes },
-      {
-        label: "Finances",
-        icon: Wallet,
-        children: [
-          { to: "/business/finances/revenue", label: "Revenue", icon: Wallet },
-          { to: "/business/finances/expenses", label: "Expenses", icon: Wallet },
-          { to: "/business/finances/pnl", label: "Profit & Loss", icon: Wallet },
-          { to: "/business/finances/report", label: "Financial Report", icon: FileBarChart2 },
-        ],
-      },
-      { to: "/business/marketplace", label: "Agrax Marketplace", icon: Store },
+      { to: "/business/finances/revenue", label: "Revenue" },
+      { to: "/business/finances/expenses", label: "Expenses" },
+      { to: "/business/finances/pnl", label: "Profit & loss" },
+      { to: "/business/finances/report", label: "Financial report" },
     ],
   },
-  {
-    key: "intelligence",
-    label: "Intelligence",
-    icon: Brain,
-    matchPrefix: "/intelligence",
-    code: "05",
-    children: [
-      { to: "/intelligence", label: "AI Dashboard", icon: Sparkles },
-      { to: "/intelligence/assistant", label: "AI Assistant", icon: Bot },
-      { to: "/intelligence/scan", label: "Scan Crop / Disease", icon: ScanLine },
-      { to: "/intelligence/predictive", label: "Predictive Analysis", icon: LineChart },
-    ],
-  },
-  {
-    key: "team",
-    label: "Team",
-    icon: Users,
-    matchPrefix: "/team",
-    code: "06",
-    children: [
-      { to: "/team/workers", label: "Workers", icon: Users },
-      { to: "/team/attendance", label: "Attendance", icon: CalendarCheck },
-      { to: "/team/payroll", label: "Payroll", icon: Wallet },
-    ],
-  },
+  { kind: "leaf", to: "/business/marketplace", label: "Agrax marketplace", icon: Store },
+
+  { kind: "section", label: "Intelligence" },
+  { kind: "leaf", to: "/intelligence", label: "AI dashboard", icon: Sparkles },
+  { kind: "leaf", to: "/intelligence/assistant", label: "AI assistant", icon: Bot },
+  { kind: "leaf", to: "/intelligence/scan", label: "Scan crop / disease", icon: ScanLine },
+  { kind: "leaf", to: "/intelligence/predictive", label: "Predictive analysis", icon: LineChart },
+
+  { kind: "section", label: "Team" },
+  { kind: "leaf", to: "/team/workers", label: "Workers", icon: Users },
+  { kind: "leaf", to: "/team/attendance", label: "Attendance", icon: CalendarCheck },
+  { kind: "leaf", to: "/team/payroll", label: "Payroll", icon: Wallet },
+];
+
+// Preserve topModules export for AppShell mobile tab bar
+export const topModules = [
+  { key: "dashboard", to: "/", label: "Dashboard", icon: LayoutDashboard, matchPrefix: undefined as string | undefined },
+  { key: "tasks", to: "/tasks", label: "Tasks", icon: Bell, matchPrefix: "/tasks" },
+  { key: "farm", to: "/farm/livestock/animals", label: "Farm", icon: Sprout, matchPrefix: "/farm" },
+  { key: "business", to: "/business/sales", label: "Business", icon: Store, matchPrefix: "/business" },
+  { key: "intelligence", to: "/intelligence", label: "AI", icon: Sparkles, matchPrefix: "/intelligence" },
+  { key: "team", to: "/team/workers", label: "Team", icon: Users, matchPrefix: "/team" },
 ];
 
 export function useActiveModule() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  return useMemo(() => {
-    for (const m of topModules) {
-      if (m.matchPrefix && pathname.startsWith(m.matchPrefix)) return m;
-      if (m.to === "/" && pathname === "/") return m;
-      if (m.to && m.to !== "/" && pathname === m.to) return m;
-    }
-    return topModules[0];
-  }, [pathname]);
+  for (const m of topModules) {
+    if (m.matchPrefix && pathname.startsWith(m.matchPrefix)) return m;
+    if (m.to === "/" && pathname === "/") return m;
+  }
+  return topModules[0];
 }
 
-function containsActive(item: NavItem, pathname: string): boolean {
-  if (isParent(item)) return item.children.some((c) => containsActive(c, pathname));
-  return pathname === item.to;
-}
-
-function SubNav({ items, onNavigate, depth = 0 }: { items: NavItem[]; onNavigate?: () => void; depth?: number }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-
-  return (
-    <div className="space-y-0.5">
-      {items.map((item) => {
-        if (!isParent(item)) {
-          const active = pathname === item.to;
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={onNavigate}
-              className={`group relative flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
-                active
-                  ? "bg-sidebar-accent/60 text-sidebar-primary"
-                  : "text-sidebar-foreground/65 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground"
-              }`}
-            >
-              {active && (
-                <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary" />
-              )}
-              <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="truncate">{item.label}</span>
-            </Link>
-          );
-        }
-        const Icon = item.icon;
-        const openByDefault = containsActive(item, pathname);
-        return (
-          <Collapsible key={item.label} defaultOpen={openByDefault}>
-            <CollapsibleTrigger
-              className={`group flex w-full items-center gap-3 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
-                openByDefault
-                  ? "text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/65 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="flex-1 truncate text-left">{item.label}</span>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50 transition-transform group-data-[state=open]:rotate-90" />
-            </CollapsibleTrigger>
-            <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-              <div className="ml-[9px] mt-0.5 space-y-0.5 border-l border-sidebar-border/60 pl-2">
-                <SubNav items={item.children} onNavigate={onNavigate} depth={depth + 1} />
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
-        );
-      })}
-    </div>
-  );
+function groupContainsPath(group: NavGroup, pathname: string) {
+  return group.children.some((c) => pathname === c.to || pathname.startsWith(c.to + "/"));
 }
 
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { role, setRole } = useRole();
-  const active = useActiveModule();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // track expanded groups (initialize with any group that contains active path)
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const init: Record<string, boolean> = {};
+    for (const it of sidebarItems) {
+      if (it.kind === "group" && groupContainsPath(it, pathname)) init[it.key] = true;
+    }
+    return init;
+  });
+
+  const toggle = (key: string) =>
+    setOpenGroups((s) => ({ ...s, [key]: !s[key] }));
 
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground">
-      {/* Brand */}
-      <div className="flex items-center gap-2.5 px-5 pt-5 pb-4">
-        <div className="grid h-8 w-8 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
-          <Leaf className="h-4 w-4" strokeWidth={2} />
+    <aside className="flex h-full w-[220px] shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground">
+      {/* Logo */}
+      <div className="flex items-center gap-2.5 border-b border-sidebar-border/80 px-4 py-[14px]">
+        <div className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg bg-sidebar-primary text-[13px] font-medium text-sidebar-primary-foreground">
+          A
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="font-display text-[15px] font-semibold leading-none tracking-tight text-white">
+        <div className="min-w-0">
+          <div className="text-[15px] font-medium leading-none tracking-[0.02em] text-white">
             Agrax
           </div>
-          <div className="mt-1 truncate font-mono text-[9px] uppercase tracking-[0.18em] text-sidebar-primary/80">
-            Greenfields · Kenya
+          <div className="mt-1 text-[9px] uppercase tracking-[0.14em] text-sidebar-primary/85">
+            Farm OS
           </div>
         </div>
       </div>
 
-      {/* Primary modules */}
-      <div className="px-3">
-        <div className="mb-1.5 flex items-center justify-between px-2.5">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-sidebar-foreground/40">
-            Modules
-          </span>
-          <span className="font-mono text-[9px] text-sidebar-foreground/30">
-            {active.code}/06
-          </span>
-        </div>
-        <nav className="space-y-0.5">
-          {topModules.map((m) => {
-            const isActive = active.key === m.key;
-            const Icon = m.icon;
-            const cls = `group relative flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
-              isActive
-                ? "bg-sidebar-accent/70 text-white"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent/40 hover:text-white"
-            }`;
-            const inner = (
-              <>
-                {isActive && (
-                  <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary" />
-                )}
-                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                <span className="flex-1 truncate">{m.label}</span>
-                <span
-                  className={`font-mono text-[9px] tracking-widest ${
-                    isActive ? "text-sidebar-primary" : "text-sidebar-foreground/25"
-                  }`}
-                >
-                  {m.code}
-                </span>
-              </>
-            );
-            if (m.to) {
-              return (
-                <Link key={m.key} to={m.to} onClick={onNavigate} className={cls}>
-                  {inner}
-                </Link>
-              );
-            }
-            const firstLeaf = findFirstLeaf(m.children ?? []);
+      {/* Nav */}
+      <div className="flex-1 space-y-[2px] overflow-y-auto px-2 py-2.5">
+        {sidebarItems.map((item, i) => {
+          if (item.kind === "section") {
             return (
-              <Link key={m.key} to={(firstLeaf ?? "/") as any} onClick={onNavigate} className={cls}>
-                {inner}
+              <div
+                key={`sec-${i}`}
+                className="px-2.5 pb-1 pt-3.5 text-[9px] font-medium uppercase tracking-[0.12em] text-white/25"
+              >
+                {item.label}
+              </div>
+            );
+          }
+
+          if (item.kind === "top" || item.kind === "leaf") {
+            const Icon = item.icon;
+            const active = pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
+                  active
+                    ? "bg-sidebar-primary text-white"
+                    : "text-white/55 hover:bg-white/[0.06] hover:text-white/85"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span className="flex-1 truncate">{item.label}</span>
+                {item.badge != null && (
+                  <span
+                    className={`rounded-full px-1.5 py-[1px] text-[9px] font-medium ${
+                      active
+                        ? "bg-white/25 text-white"
+                        : "bg-sidebar-primary text-white"
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
               </Link>
             );
-          })}
-        </nav>
+          }
+
+          // group
+          const Icon = item.icon;
+          const isOpen = !!openGroups[item.key] || groupContainsPath(item, pathname);
+          const groupActive = groupContainsPath(item, pathname);
+          return (
+            <Fragment key={item.key}>
+              <button
+                type="button"
+                onClick={() => toggle(item.key)}
+                className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
+                  groupActive && !isOpen
+                    ? "text-white/85"
+                    : "text-white/55 hover:bg-white/[0.06] hover:text-white/85"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span className="flex-1 truncate text-left">{item.label}</span>
+                <ChevronDown
+                  className={`h-3 w-3 shrink-0 opacity-40 transition-transform ${
+                    isOpen ? "rotate-180" : ""
+                  }`}
+                  strokeWidth={2}
+                />
+              </button>
+              {isOpen && (
+                <div className="space-y-[2px]">
+                  {item.children.map((c) => {
+                    const active = pathname === c.to || pathname.startsWith(c.to + "/");
+                    return (
+                      <Link
+                        key={c.to}
+                        to={c.to}
+                        onClick={onNavigate}
+                        className={`flex items-center rounded-md py-1.5 pl-9 pr-2.5 text-[12px] transition-colors ${
+                          active
+                            ? "bg-sidebar-primary/25 text-sidebar-primary"
+                            : "text-white/50 hover:bg-white/[0.05] hover:text-white/85"
+                        }`}
+                      >
+                        {c.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </Fragment>
+          );
+        })}
       </div>
 
-      {/* Sub navigation for the active module */}
-      {active.children ? (
-        <div className="mt-5 flex-1 overflow-y-auto px-3">
-          <div className="mb-2 flex items-center gap-2 px-2.5">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-sidebar-foreground/40">
-              {active.label}
-            </span>
-            <span className="h-px flex-1 bg-sidebar-border/60" />
-          </div>
-          <SubNav items={active.children} onNavigate={onNavigate} />
-        </div>
-      ) : (
-        <div className="flex-1" />
-      )}
-
-      {/* Footer — role + status */}
-      <div className="border-t border-sidebar-border/70 p-3">
-        <div className="mb-2 flex items-center justify-between px-1">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-sidebar-foreground/40">
-            Role
-          </span>
-          <div className="flex items-center gap-1.5">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sidebar-primary opacity-60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sidebar-primary" />
-            </span>
-            <span className="font-mono text-[9px] uppercase tracking-widest text-sidebar-foreground/60">
-              Synced
-            </span>
-          </div>
+      {/* Footer */}
+      <div className="space-y-2 border-t border-sidebar-border/80 p-2">
+        <div className="space-y-[2px]">
+          <button className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12px] text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white/85">
+            <Settings className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Settings
+          </button>
+          <button className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12px] text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white/85">
+            <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Help & docs
+          </button>
+          <button className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12px] text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white/85">
+            <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Sign out
+          </button>
         </div>
         <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-          <SelectTrigger className="h-9 w-full border-sidebar-border bg-sidebar-accent/30 text-[13px] text-sidebar-foreground hover:bg-sidebar-accent/50">
+          <SelectTrigger className="h-8 w-full border-white/10 bg-white/[0.04] px-2.5 text-[11px] text-white/70 hover:bg-white/[0.08]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -355,16 +301,4 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
     </aside>
   );
-}
-
-function findFirstLeaf(items: NavItem[]): string | undefined {
-  for (const i of items) {
-    if (isParent(i)) {
-      const inner = findFirstLeaf(i.children);
-      if (inner) return inner;
-    } else {
-      return i.to;
-    }
-  }
-  return undefined;
 }
