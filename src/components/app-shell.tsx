@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur md:h-16 md:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/70 bg-background/80 px-4 backdrop-blur-xl md:h-14 md:px-6">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
@@ -33,20 +33,39 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
 
-          <div className="relative hidden flex-1 max-w-md sm:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search animals, plots, batches…" className="pl-9 bg-muted/40 border-transparent focus-visible:bg-background" />
+          <div className="hidden items-center gap-2 md:flex">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground/70">
+              {active.label}
+            </span>
+            <span className="h-3 w-px bg-border" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/50">
+              {active.code}/06
+            </span>
+          </div>
+
+          <div className="relative hidden max-w-sm flex-1 sm:block md:ml-4">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/70" />
+            <Input
+              placeholder="Search animals, plots, batches…"
+              className="h-9 border-transparent bg-muted/50 pl-9 text-[13px] placeholder:text-muted-foreground/60 focus-visible:border-border focus-visible:bg-background"
+            />
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground/70 md:inline-flex">
+              ⌘K
+            </kbd>
           </div>
 
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground sm:inline-block">
-              {role}
+            <span className="hidden items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              <span className="font-mono text-[10px] uppercase tracking-widest text-foreground/70">
+                {role}
+              </span>
             </span>
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-destructive" />
+            <Button variant="ghost" size="icon" className="relative h-9 w-9">
+              <Bell className="h-4 w-4" strokeWidth={1.75} />
+              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-accent" />
             </Button>
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground text-sm font-semibold">
+            <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-[11px] font-semibold text-primary-foreground ring-1 ring-border">
               JM
             </div>
           </div>
