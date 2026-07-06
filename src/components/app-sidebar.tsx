@@ -65,16 +65,18 @@ export type TopModule = {
   icon: LucideIcon;
   matchPrefix?: string;
   children?: NavItem[];
+  code: string;
 };
 
 export const topModules: TopModule[] = [
-  { key: "dashboard", to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { key: "tasks", to: "/tasks", label: "Tasks & Alerts", icon: Bell, matchPrefix: "/tasks" },
+  { key: "dashboard", to: "/", label: "Dashboard", icon: LayoutDashboard, code: "01" },
+  { key: "tasks", to: "/tasks", label: "Tasks & Alerts", icon: Bell, matchPrefix: "/tasks", code: "02" },
   {
     key: "farm",
     label: "Farm",
     icon: Sprout,
     matchPrefix: "/farm",
+    code: "03",
     children: [
       {
         label: "Livestock",
@@ -120,6 +122,7 @@ export const topModules: TopModule[] = [
     label: "Business",
     icon: Briefcase,
     matchPrefix: "/business",
+    code: "04",
     children: [
       { to: "/business/sales", label: "Sales & Dispatch", icon: Truck },
       { to: "/business/stock", label: "Stock & Procurement", icon: Boxes },
@@ -141,10 +144,11 @@ export const topModules: TopModule[] = [
     label: "Intelligence",
     icon: Brain,
     matchPrefix: "/intelligence",
+    code: "05",
     children: [
-      { to: "/intelligence", label: "Agrax AI Dashboard", icon: Sparkles },
-      { to: "/intelligence/assistant", label: "Agrax AI Assistant", icon: Bot },
-      { to: "/intelligence/scan", label: "Scan a Crop / Disease", icon: ScanLine },
+      { to: "/intelligence", label: "AI Dashboard", icon: Sparkles },
+      { to: "/intelligence/assistant", label: "AI Assistant", icon: Bot },
+      { to: "/intelligence/scan", label: "Scan Crop / Disease", icon: ScanLine },
       { to: "/intelligence/predictive", label: "Predictive Analysis", icon: LineChart },
     ],
   },
@@ -153,6 +157,7 @@ export const topModules: TopModule[] = [
     label: "Team",
     icon: Users,
     matchPrefix: "/team",
+    code: "06",
     children: [
       { to: "/team/workers", label: "Workers", icon: Users },
       { to: "/team/attendance", label: "Attendance", icon: CalendarCheck },
@@ -178,7 +183,7 @@ function containsActive(item: NavItem, pathname: string): boolean {
   return pathname === item.to;
 }
 
-function SubNav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
+function SubNav({ items, onNavigate, depth = 0 }: { items: NavItem[]; onNavigate?: () => void; depth?: number }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
@@ -192,13 +197,16 @@ function SubNav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => vo
               key={item.to}
               to={item.to}
               onClick={onNavigate}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+              className={`group relative flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
                 active
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+                  ? "bg-sidebar-accent/60 text-sidebar-primary"
+                  : "text-sidebar-foreground/65 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground"
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              {active && (
+                <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary" />
+              )}
+              <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span className="truncate">{item.label}</span>
             </Link>
           );
@@ -208,19 +216,19 @@ function SubNav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => vo
         return (
           <Collapsible key={item.label} defaultOpen={openByDefault}>
             <CollapsibleTrigger
-              className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+              className={`group flex w-full items-center gap-3 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
                 openByDefault
                   ? "text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground/65 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground"
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span className="flex-1 truncate text-left">{item.label}</span>
-              <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-data-[state=open]:rotate-90" />
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50 transition-transform group-data-[state=open]:rotate-90" />
             </CollapsibleTrigger>
             <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-              <div className="ml-4 mt-0.5 space-y-0.5 border-l border-sidebar-border/60 pl-2">
-                <SubNav items={item.children} onNavigate={onNavigate} />
+              <div className="ml-[9px] mt-0.5 space-y-0.5 border-l border-sidebar-border/60 pl-2">
+                <SubNav items={item.children} onNavigate={onNavigate} depth={depth + 1} />
               </div>
             </CollapsibleContent>
           </Collapsible>
@@ -232,71 +240,110 @@ function SubNav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => vo
 
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { role, setRole } = useRole();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const active = useActiveModule();
 
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground">
+      {/* Brand */}
       <div className="flex items-center gap-2.5 px-5 pt-5 pb-4">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-          <Leaf className="h-5 w-5" />
+        <div className="grid h-8 w-8 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
+          <Leaf className="h-4 w-4" strokeWidth={2} />
         </div>
-        <div className="min-w-0">
-          <div className="font-display text-lg font-bold leading-tight">Agrax</div>
-          <div className="truncate text-xs text-sidebar-foreground/60">Greenfields Farm</div>
+        <div className="min-w-0 flex-1">
+          <div className="font-display text-[15px] font-semibold leading-none tracking-tight text-white">
+            Agrax
+          </div>
+          <div className="mt-1 truncate font-mono text-[9px] uppercase tracking-[0.18em] text-sidebar-primary/80">
+            Greenfields · Kenya
+          </div>
         </div>
       </div>
 
       {/* Primary modules */}
-      <nav className="space-y-0.5 px-3">
-        {topModules.map((m) => {
-          const isActive = active.key === m.key;
-          const Icon = m.icon;
-          const cls = `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-            isActive
-              ? "bg-primary text-primary-foreground font-medium shadow-sm"
-              : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
-          }`;
-          if (m.to) {
+      <div className="px-3">
+        <div className="mb-1.5 flex items-center justify-between px-2.5">
+          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-sidebar-foreground/40">
+            Modules
+          </span>
+          <span className="font-mono text-[9px] text-sidebar-foreground/30">
+            {active.code}/06
+          </span>
+        </div>
+        <nav className="space-y-0.5">
+          {topModules.map((m) => {
+            const isActive = active.key === m.key;
+            const Icon = m.icon;
+            const cls = `group relative flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
+              isActive
+                ? "bg-sidebar-accent/70 text-white"
+                : "text-sidebar-foreground/70 hover:bg-sidebar-accent/40 hover:text-white"
+            }`;
+            const inner = (
+              <>
+                {isActive && (
+                  <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary" />
+                )}
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span className="flex-1 truncate">{m.label}</span>
+                <span
+                  className={`font-mono text-[9px] tracking-widest ${
+                    isActive ? "text-sidebar-primary" : "text-sidebar-foreground/25"
+                  }`}
+                >
+                  {m.code}
+                </span>
+              </>
+            );
+            if (m.to) {
+              return (
+                <Link key={m.key} to={m.to} onClick={onNavigate} className={cls}>
+                  {inner}
+                </Link>
+              );
+            }
+            const firstLeaf = findFirstLeaf(m.children ?? []);
             return (
-              <Link key={m.key} to={m.to} onClick={onNavigate} className={cls}>
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{m.label}</span>
+              <Link key={m.key} to={(firstLeaf ?? "/") as any} onClick={onNavigate} className={cls}>
+                {inner}
               </Link>
             );
-          }
-          const firstLeaf = findFirstLeaf(m.children ?? []);
-          return (
-            <Link
-              key={m.key}
-              to={(firstLeaf ?? "/") as any}
-              onClick={onNavigate}
-              className={cls}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{m.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+          })}
+        </nav>
+      </div>
 
       {/* Sub navigation for the active module */}
-      {active.children && (
-        <div className="mt-4 flex-1 overflow-y-auto border-t border-sidebar-border/60 px-3 pt-3">
-          <div className="mb-2 px-3 text-[11px] uppercase tracking-wider text-sidebar-foreground/50">
-            {active.label}
+      {active.children ? (
+        <div className="mt-5 flex-1 overflow-y-auto px-3">
+          <div className="mb-2 flex items-center gap-2 px-2.5">
+            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-sidebar-foreground/40">
+              {active.label}
+            </span>
+            <span className="h-px flex-1 bg-sidebar-border/60" />
           </div>
           <SubNav items={active.children} onNavigate={onNavigate} />
         </div>
+      ) : (
+        <div className="flex-1" />
       )}
-      {!active.children && <div className="flex-1" />}
 
-      <div className="border-t border-sidebar-border p-4">
-        <label className="mb-1.5 block text-[11px] uppercase tracking-wider text-sidebar-foreground/50">
-          Role
-        </label>
+      {/* Footer — role + status */}
+      <div className="border-t border-sidebar-border/70 p-3">
+        <div className="mb-2 flex items-center justify-between px-1">
+          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-sidebar-foreground/40">
+            Role
+          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sidebar-primary opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sidebar-primary" />
+            </span>
+            <span className="font-mono text-[9px] uppercase tracking-widest text-sidebar-foreground/60">
+              Synced
+            </span>
+          </div>
+        </div>
         <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-          <SelectTrigger className="w-full bg-sidebar-accent/40 border-sidebar-border text-sidebar-foreground">
+          <SelectTrigger className="h-9 w-full border-sidebar-border bg-sidebar-accent/30 text-[13px] text-sidebar-foreground hover:bg-sidebar-accent/50">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -305,11 +352,6 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             ))}
           </SelectContent>
         </Select>
-        <div className="mt-3 flex items-center gap-2 text-xs text-sidebar-foreground/60">
-          <div className="h-2 w-2 rounded-full bg-emerald-400" />
-          Synced · 2 min ago
-        </div>
-        <div className="mt-2 truncate text-[11px] text-sidebar-foreground/40">{pathname}</div>
       </div>
     </aside>
   );
