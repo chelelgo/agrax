@@ -15,6 +15,7 @@ import {
   Boxes,
   Wallet,
   Store,
+  Landmark,
   Sparkles,
   Bot,
   ScanLine,
@@ -36,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import agraxLogo from "@/assets/agrax-logo.jpg.asset.json";
 
 type NavLeaf = { kind: "leaf"; to: string; label: string; badge?: string | number };
 type NavGroup = {
@@ -108,6 +110,7 @@ export const sidebarItems: SidebarItem[] = [
     ],
   },
   { kind: "leaf", to: "/business/marketplace", label: "Agrax marketplace", icon: Store },
+  { kind: "leaf", to: "/business/agri-finance", label: "Agrax Agri-Finance", icon: Landmark },
 
   { kind: "section", label: "Intelligence" },
   { kind: "leaf", to: "/intelligence", label: "AI dashboard", icon: Sparkles },
@@ -163,17 +166,10 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <aside className="flex h-full w-[220px] shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground">
       {/* Logo */}
-      <div className="flex items-center gap-2.5 border-b border-sidebar-border/80 px-4 py-[14px]">
-        <div className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg bg-sidebar-primary text-[13px] font-medium text-sidebar-primary-foreground">
-          A
-        </div>
-        <div className="min-w-0">
-          <div className="text-[15px] font-medium leading-none tracking-[0.02em] text-white">
-            Agrax
-          </div>
-          <div className="mt-1 text-[9px] uppercase tracking-[0.14em] text-sidebar-primary/85">
-            Farm OS
-          </div>
+      <div className="flex items-center gap-2.5 border-b border-sidebar-border/80 bg-white px-3 py-3">
+        <img src={agraxLogo.url} alt="Agrax" className="h-8 w-auto object-contain" />
+        <div className="ml-auto text-[9px] font-medium uppercase tracking-[0.14em] text-[color:var(--navy)]/60">
+          Farm Smarter
         </div>
       </div>
 

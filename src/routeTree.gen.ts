@@ -29,6 +29,7 @@ import { Route as FarmApiaryRouteImport } from './routes/farm.apiary'
 import { Route as BusinessStockRouteImport } from './routes/business.stock'
 import { Route as BusinessSalesRouteImport } from './routes/business.sales'
 import { Route as BusinessMarketplaceRouteImport } from './routes/business.marketplace'
+import { Route as BusinessAgriFinanceRouteImport } from './routes/business.agri-finance'
 import { Route as FarmLivestockMedicationRouteImport } from './routes/farm.livestock.medication'
 import { Route as FarmLivestockHealthRouteImport } from './routes/farm.livestock.health'
 import { Route as FarmLivestockGroupsRouteImport } from './routes/farm.livestock.groups'
@@ -145,6 +146,11 @@ const BusinessMarketplaceRoute = BusinessMarketplaceRouteImport.update({
   path: '/business/marketplace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessAgriFinanceRoute = BusinessAgriFinanceRouteImport.update({
+  id: '/business/agri-finance',
+  path: '/business/agri-finance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FarmLivestockMedicationRoute = FarmLivestockMedicationRouteImport.update({
   id: '/farm/livestock/medication',
   path: '/farm/livestock/medication',
@@ -228,6 +234,7 @@ const FarmLivestockProductionDairyRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/tasks': typeof TasksRoute
+  '/business/agri-finance': typeof BusinessAgriFinanceRoute
   '/business/marketplace': typeof BusinessMarketplaceRoute
   '/business/sales': typeof BusinessSalesRoute
   '/business/stock': typeof BusinessStockRoute
@@ -265,6 +272,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/tasks': typeof TasksRoute
+  '/business/agri-finance': typeof BusinessAgriFinanceRoute
   '/business/marketplace': typeof BusinessMarketplaceRoute
   '/business/sales': typeof BusinessSalesRoute
   '/business/stock': typeof BusinessStockRoute
@@ -303,6 +311,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/tasks': typeof TasksRoute
+  '/business/agri-finance': typeof BusinessAgriFinanceRoute
   '/business/marketplace': typeof BusinessMarketplaceRoute
   '/business/sales': typeof BusinessSalesRoute
   '/business/stock': typeof BusinessStockRoute
@@ -342,6 +351,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/tasks'
+    | '/business/agri-finance'
     | '/business/marketplace'
     | '/business/sales'
     | '/business/stock'
@@ -379,6 +389,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/tasks'
+    | '/business/agri-finance'
     | '/business/marketplace'
     | '/business/sales'
     | '/business/stock'
@@ -416,6 +427,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/tasks'
+    | '/business/agri-finance'
     | '/business/marketplace'
     | '/business/sales'
     | '/business/stock'
@@ -454,6 +466,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   TasksRoute: typeof TasksRoute
+  BusinessAgriFinanceRoute: typeof BusinessAgriFinanceRoute
   BusinessMarketplaceRoute: typeof BusinessMarketplaceRoute
   BusinessSalesRoute: typeof BusinessSalesRoute
   BusinessStockRoute: typeof BusinessStockRoute
@@ -631,6 +644,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessMarketplaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business/agri-finance': {
+      id: '/business/agri-finance'
+      path: '/business/agri-finance'
+      fullPath: '/business/agri-finance'
+      preLoaderRoute: typeof BusinessAgriFinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/farm/livestock/medication': {
       id: '/farm/livestock/medication'
       path: '/farm/livestock/medication'
@@ -742,6 +762,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   TasksRoute: TasksRoute,
+  BusinessAgriFinanceRoute: BusinessAgriFinanceRoute,
   BusinessMarketplaceRoute: BusinessMarketplaceRoute,
   BusinessSalesRoute: BusinessSalesRoute,
   BusinessStockRoute: BusinessStockRoute,
