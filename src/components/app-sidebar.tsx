@@ -195,6 +195,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                 key={item.to}
                 to={item.to}
                 onClick={onNavigate}
+                preserveSearch
                 className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
                   active
                     ? "bg-sidebar-primary text-white"
@@ -251,6 +252,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                         key={c.to}
                         to={c.to}
                         onClick={onNavigate}
+                        preserveSearch
                         className={`flex items-center rounded-md py-1.5 pl-9 pr-2.5 text-[12px] transition-colors ${
                           active
                             ? "bg-sidebar-primary/25 text-sidebar-primary"
