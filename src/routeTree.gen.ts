@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated.tasks'
 import { Route as AuthenticatedIntelligenceIndexRouteImport } from './routes/_authenticated.intelligence.index'
@@ -46,220 +47,224 @@ import { Route as AuthenticatedFarmLivestockProductionWoolMeatRouteImport } from
 import { Route as AuthenticatedFarmLivestockProductionEggsRouteImport } from './routes/_authenticated.farm.livestock.production.eggs'
 import { Route as AuthenticatedFarmLivestockProductionDairyRouteImport } from './routes/_authenticated.farm.livestock.production.dairy'
 
-const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
-  id: '/_authenticated/',
-  path: '/',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedTasksRoute = AuthenticatedTasksRouteImport.update({
-  id: '/_authenticated/tasks',
+  id: '/tasks',
   path: '/tasks',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedIntelligenceIndexRoute =
   AuthenticatedIntelligenceIndexRouteImport.update({
-    id: '/_authenticated/intelligence/',
+    id: '/intelligence/',
     path: '/intelligence/',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedTeamWorkersRoute =
   AuthenticatedTeamWorkersRouteImport.update({
-    id: '/_authenticated/team/workers',
+    id: '/team/workers',
     path: '/team/workers',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedTeamPayrollRoute =
   AuthenticatedTeamPayrollRouteImport.update({
-    id: '/_authenticated/team/payroll',
+    id: '/team/payroll',
     path: '/team/payroll',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedTeamAttendanceRoute =
   AuthenticatedTeamAttendanceRouteImport.update({
-    id: '/_authenticated/team/attendance',
+    id: '/team/attendance',
     path: '/team/attendance',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedIntelligenceScanRoute =
   AuthenticatedIntelligenceScanRouteImport.update({
-    id: '/_authenticated/intelligence/scan',
+    id: '/intelligence/scan',
     path: '/intelligence/scan',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedIntelligencePredictiveRoute =
   AuthenticatedIntelligencePredictiveRouteImport.update({
-    id: '/_authenticated/intelligence/predictive',
+    id: '/intelligence/predictive',
     path: '/intelligence/predictive',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedIntelligenceAssistantRoute =
   AuthenticatedIntelligenceAssistantRouteImport.update({
-    id: '/_authenticated/intelligence/assistant',
+    id: '/intelligence/assistant',
     path: '/intelligence/assistant',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmReportsRoute =
   AuthenticatedFarmReportsRouteImport.update({
-    id: '/_authenticated/farm/reports',
+    id: '/farm/reports',
     path: '/farm/reports',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmPoultryRoute =
   AuthenticatedFarmPoultryRouteImport.update({
-    id: '/_authenticated/farm/poultry',
+    id: '/farm/poultry',
     path: '/farm/poultry',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmOrchardsRoute =
   AuthenticatedFarmOrchardsRouteImport.update({
-    id: '/_authenticated/farm/orchards',
+    id: '/farm/orchards',
     path: '/farm/orchards',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmHarvestsRoute =
   AuthenticatedFarmHarvestsRouteImport.update({
-    id: '/_authenticated/farm/harvests',
+    id: '/farm/harvests',
     path: '/farm/harvests',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmFeedRoute = AuthenticatedFarmFeedRouteImport.update({
-  id: '/_authenticated/farm/feed',
+  id: '/farm/feed',
   path: '/farm/feed',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedFarmEventsRoute = AuthenticatedFarmEventsRouteImport.update({
-  id: '/_authenticated/farm/events',
+  id: '/farm/events',
   path: '/farm/events',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedFarmAssetsRoute = AuthenticatedFarmAssetsRouteImport.update({
-  id: '/_authenticated/farm/assets',
+  id: '/farm/assets',
   path: '/farm/assets',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedFarmApiaryRoute = AuthenticatedFarmApiaryRouteImport.update({
-  id: '/_authenticated/farm/apiary',
+  id: '/farm/apiary',
   path: '/farm/apiary',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedBusinessStockRoute =
   AuthenticatedBusinessStockRouteImport.update({
-    id: '/_authenticated/business/stock',
+    id: '/business/stock',
     path: '/business/stock',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedBusinessSalesRoute =
   AuthenticatedBusinessSalesRouteImport.update({
-    id: '/_authenticated/business/sales',
+    id: '/business/sales',
     path: '/business/sales',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedBusinessMarketplaceRoute =
   AuthenticatedBusinessMarketplaceRouteImport.update({
-    id: '/_authenticated/business/marketplace',
+    id: '/business/marketplace',
     path: '/business/marketplace',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedBusinessAgriFinanceRoute =
   AuthenticatedBusinessAgriFinanceRouteImport.update({
-    id: '/_authenticated/business/agri-finance',
+    id: '/business/agri-finance',
     path: '/business/agri-finance',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmLivestockMedicationRoute =
   AuthenticatedFarmLivestockMedicationRouteImport.update({
-    id: '/_authenticated/farm/livestock/medication',
+    id: '/farm/livestock/medication',
     path: '/farm/livestock/medication',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmLivestockHealthRoute =
   AuthenticatedFarmLivestockHealthRouteImport.update({
-    id: '/_authenticated/farm/livestock/health',
+    id: '/farm/livestock/health',
     path: '/farm/livestock/health',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmLivestockGroupsRoute =
   AuthenticatedFarmLivestockGroupsRouteImport.update({
-    id: '/_authenticated/farm/livestock/groups',
+    id: '/farm/livestock/groups',
     path: '/farm/livestock/groups',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmLivestockBreedingRoute =
   AuthenticatedFarmLivestockBreedingRouteImport.update({
-    id: '/_authenticated/farm/livestock/breeding',
+    id: '/farm/livestock/breeding',
     path: '/farm/livestock/breeding',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmLivestockAnimalsRoute =
   AuthenticatedFarmLivestockAnimalsRouteImport.update({
-    id: '/_authenticated/farm/livestock/animals',
+    id: '/farm/livestock/animals',
     path: '/farm/livestock/animals',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmCropsLifecycleRoute =
   AuthenticatedFarmCropsLifecycleRouteImport.update({
-    id: '/_authenticated/farm/crops/lifecycle',
+    id: '/farm/crops/lifecycle',
     path: '/farm/crops/lifecycle',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmCropsFieldsRoute =
   AuthenticatedFarmCropsFieldsRouteImport.update({
-    id: '/_authenticated/farm/crops/fields',
+    id: '/farm/crops/fields',
     path: '/farm/crops/fields',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmCropsDiseasesRoute =
   AuthenticatedFarmCropsDiseasesRouteImport.update({
-    id: '/_authenticated/farm/crops/diseases',
+    id: '/farm/crops/diseases',
     path: '/farm/crops/diseases',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedBusinessFinancesRevenueRoute =
   AuthenticatedBusinessFinancesRevenueRouteImport.update({
-    id: '/_authenticated/business/finances/revenue',
+    id: '/business/finances/revenue',
     path: '/business/finances/revenue',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedBusinessFinancesReportRoute =
   AuthenticatedBusinessFinancesReportRouteImport.update({
-    id: '/_authenticated/business/finances/report',
+    id: '/business/finances/report',
     path: '/business/finances/report',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedBusinessFinancesPnlRoute =
   AuthenticatedBusinessFinancesPnlRouteImport.update({
-    id: '/_authenticated/business/finances/pnl',
+    id: '/business/finances/pnl',
     path: '/business/finances/pnl',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedBusinessFinancesExpensesRoute =
   AuthenticatedBusinessFinancesExpensesRouteImport.update({
-    id: '/_authenticated/business/finances/expenses',
+    id: '/business/finances/expenses',
     path: '/business/finances/expenses',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmLivestockProductionWoolMeatRoute =
   AuthenticatedFarmLivestockProductionWoolMeatRouteImport.update({
-    id: '/_authenticated/farm/livestock/production/wool-meat',
+    id: '/farm/livestock/production/wool-meat',
     path: '/farm/livestock/production/wool-meat',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmLivestockProductionEggsRoute =
   AuthenticatedFarmLivestockProductionEggsRouteImport.update({
-    id: '/_authenticated/farm/livestock/production/eggs',
+    id: '/farm/livestock/production/eggs',
     path: '/farm/livestock/production/eggs',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFarmLivestockProductionDairyRoute =
   AuthenticatedFarmLivestockProductionDairyRouteImport.update({
-    id: '/_authenticated/farm/livestock/production/dairy',
+    id: '/farm/livestock/production/dairy',
     path: '/farm/livestock/production/dairy',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/tasks': typeof AuthenticatedTasksRoute
   '/': typeof AuthenticatedIndexRoute
+  '/tasks': typeof AuthenticatedTasksRoute
   '/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
   '/business/marketplace': typeof AuthenticatedBusinessMarketplaceRoute
   '/business/sales': typeof AuthenticatedBusinessSalesRoute
@@ -335,6 +340,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
@@ -375,8 +381,8 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/tasks'
     | '/'
+    | '/tasks'
     | '/business/agri-finance'
     | '/business/marketplace'
     | '/business/sales'
@@ -451,6 +457,7 @@ export interface FileRouteTypes {
     | '/farm/livestock/production/wool-meat'
   id:
     | '__root__'
+    | '/_authenticated'
     | '/_authenticated/tasks'
     | '/_authenticated/'
     | '/_authenticated/business/agri-finance'
@@ -490,6 +497,274 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/': {
+      id: '/_authenticated/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/tasks': {
+      id: '/_authenticated/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof AuthenticatedTasksRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/intelligence/': {
+      id: '/_authenticated/intelligence/'
+      path: '/intelligence'
+      fullPath: '/intelligence/'
+      preLoaderRoute: typeof AuthenticatedIntelligenceIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/team/workers': {
+      id: '/_authenticated/team/workers'
+      path: '/team/workers'
+      fullPath: '/team/workers'
+      preLoaderRoute: typeof AuthenticatedTeamWorkersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/team/payroll': {
+      id: '/_authenticated/team/payroll'
+      path: '/team/payroll'
+      fullPath: '/team/payroll'
+      preLoaderRoute: typeof AuthenticatedTeamPayrollRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/team/attendance': {
+      id: '/_authenticated/team/attendance'
+      path: '/team/attendance'
+      fullPath: '/team/attendance'
+      preLoaderRoute: typeof AuthenticatedTeamAttendanceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/intelligence/scan': {
+      id: '/_authenticated/intelligence/scan'
+      path: '/intelligence/scan'
+      fullPath: '/intelligence/scan'
+      preLoaderRoute: typeof AuthenticatedIntelligenceScanRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/intelligence/predictive': {
+      id: '/_authenticated/intelligence/predictive'
+      path: '/intelligence/predictive'
+      fullPath: '/intelligence/predictive'
+      preLoaderRoute: typeof AuthenticatedIntelligencePredictiveRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/intelligence/assistant': {
+      id: '/_authenticated/intelligence/assistant'
+      path: '/intelligence/assistant'
+      fullPath: '/intelligence/assistant'
+      preLoaderRoute: typeof AuthenticatedIntelligenceAssistantRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/reports': {
+      id: '/_authenticated/farm/reports'
+      path: '/farm/reports'
+      fullPath: '/farm/reports'
+      preLoaderRoute: typeof AuthenticatedFarmReportsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/poultry': {
+      id: '/_authenticated/farm/poultry'
+      path: '/farm/poultry'
+      fullPath: '/farm/poultry'
+      preLoaderRoute: typeof AuthenticatedFarmPoultryRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/orchards': {
+      id: '/_authenticated/farm/orchards'
+      path: '/farm/orchards'
+      fullPath: '/farm/orchards'
+      preLoaderRoute: typeof AuthenticatedFarmOrchardsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/harvests': {
+      id: '/_authenticated/farm/harvests'
+      path: '/farm/harvests'
+      fullPath: '/farm/harvests'
+      preLoaderRoute: typeof AuthenticatedFarmHarvestsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/feed': {
+      id: '/_authenticated/farm/feed'
+      path: '/farm/feed'
+      fullPath: '/farm/feed'
+      preLoaderRoute: typeof AuthenticatedFarmFeedRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/events': {
+      id: '/_authenticated/farm/events'
+      path: '/farm/events'
+      fullPath: '/farm/events'
+      preLoaderRoute: typeof AuthenticatedFarmEventsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/assets': {
+      id: '/_authenticated/farm/assets'
+      path: '/farm/assets'
+      fullPath: '/farm/assets'
+      preLoaderRoute: typeof AuthenticatedFarmAssetsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/apiary': {
+      id: '/_authenticated/farm/apiary'
+      path: '/farm/apiary'
+      fullPath: '/farm/apiary'
+      preLoaderRoute: typeof AuthenticatedFarmApiaryRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/business/stock': {
+      id: '/_authenticated/business/stock'
+      path: '/business/stock'
+      fullPath: '/business/stock'
+      preLoaderRoute: typeof AuthenticatedBusinessStockRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/business/sales': {
+      id: '/_authenticated/business/sales'
+      path: '/business/sales'
+      fullPath: '/business/sales'
+      preLoaderRoute: typeof AuthenticatedBusinessSalesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/business/marketplace': {
+      id: '/_authenticated/business/marketplace'
+      path: '/business/marketplace'
+      fullPath: '/business/marketplace'
+      preLoaderRoute: typeof AuthenticatedBusinessMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/business/agri-finance': {
+      id: '/_authenticated/business/agri-finance'
+      path: '/business/agri-finance'
+      fullPath: '/business/agri-finance'
+      preLoaderRoute: typeof AuthenticatedBusinessAgriFinanceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/livestock/medication': {
+      id: '/_authenticated/farm/livestock/medication'
+      path: '/farm/livestock/medication'
+      fullPath: '/farm/livestock/medication'
+      preLoaderRoute: typeof AuthenticatedFarmLivestockMedicationRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/livestock/health': {
+      id: '/_authenticated/farm/livestock/health'
+      path: '/farm/livestock/health'
+      fullPath: '/farm/livestock/health'
+      preLoaderRoute: typeof AuthenticatedFarmLivestockHealthRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/livestock/groups': {
+      id: '/_authenticated/farm/livestock/groups'
+      path: '/farm/livestock/groups'
+      fullPath: '/farm/livestock/groups'
+      preLoaderRoute: typeof AuthenticatedFarmLivestockGroupsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/livestock/breeding': {
+      id: '/_authenticated/farm/livestock/breeding'
+      path: '/farm/livestock/breeding'
+      fullPath: '/farm/livestock/breeding'
+      preLoaderRoute: typeof AuthenticatedFarmLivestockBreedingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/livestock/animals': {
+      id: '/_authenticated/farm/livestock/animals'
+      path: '/farm/livestock/animals'
+      fullPath: '/farm/livestock/animals'
+      preLoaderRoute: typeof AuthenticatedFarmLivestockAnimalsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/crops/lifecycle': {
+      id: '/_authenticated/farm/crops/lifecycle'
+      path: '/farm/crops/lifecycle'
+      fullPath: '/farm/crops/lifecycle'
+      preLoaderRoute: typeof AuthenticatedFarmCropsLifecycleRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/crops/fields': {
+      id: '/_authenticated/farm/crops/fields'
+      path: '/farm/crops/fields'
+      fullPath: '/farm/crops/fields'
+      preLoaderRoute: typeof AuthenticatedFarmCropsFieldsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/crops/diseases': {
+      id: '/_authenticated/farm/crops/diseases'
+      path: '/farm/crops/diseases'
+      fullPath: '/farm/crops/diseases'
+      preLoaderRoute: typeof AuthenticatedFarmCropsDiseasesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/business/finances/revenue': {
+      id: '/_authenticated/business/finances/revenue'
+      path: '/business/finances/revenue'
+      fullPath: '/business/finances/revenue'
+      preLoaderRoute: typeof AuthenticatedBusinessFinancesRevenueRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/business/finances/report': {
+      id: '/_authenticated/business/finances/report'
+      path: '/business/finances/report'
+      fullPath: '/business/finances/report'
+      preLoaderRoute: typeof AuthenticatedBusinessFinancesReportRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/business/finances/pnl': {
+      id: '/_authenticated/business/finances/pnl'
+      path: '/business/finances/pnl'
+      fullPath: '/business/finances/pnl'
+      preLoaderRoute: typeof AuthenticatedBusinessFinancesPnlRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/business/finances/expenses': {
+      id: '/_authenticated/business/finances/expenses'
+      path: '/business/finances/expenses'
+      fullPath: '/business/finances/expenses'
+      preLoaderRoute: typeof AuthenticatedBusinessFinancesExpensesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/livestock/production/wool-meat': {
+      id: '/_authenticated/farm/livestock/production/wool-meat'
+      path: '/farm/livestock/production/wool-meat'
+      fullPath: '/farm/livestock/production/wool-meat'
+      preLoaderRoute: typeof AuthenticatedFarmLivestockProductionWoolMeatRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/livestock/production/eggs': {
+      id: '/_authenticated/farm/livestock/production/eggs'
+      path: '/farm/livestock/production/eggs'
+      fullPath: '/farm/livestock/production/eggs'
+      preLoaderRoute: typeof AuthenticatedFarmLivestockProductionEggsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm/livestock/production/dairy': {
+      id: '/_authenticated/farm/livestock/production/dairy'
+      path: '/farm/livestock/production/dairy'
+      fullPath: '/farm/livestock/production/dairy'
+      preLoaderRoute: typeof AuthenticatedFarmLivestockProductionDairyRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+  }
+}
+
+interface AuthenticatedRouteChildren {
   AuthenticatedTasksRoute: typeof AuthenticatedTasksRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedBusinessAgriFinanceRoute: typeof AuthenticatedBusinessAgriFinanceRoute
@@ -528,264 +803,7 @@ export interface RootRouteChildren {
   AuthenticatedFarmLivestockProductionWoolMeatRoute: typeof AuthenticatedFarmLivestockProductionWoolMeatRoute
 }
 
-declare module '@tanstack/react-router' {
-  interface FileRoutesByPath {
-    '/_authenticated/': {
-      id: '/_authenticated/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/tasks': {
-      id: '/_authenticated/tasks'
-      path: '/tasks'
-      fullPath: '/tasks'
-      preLoaderRoute: typeof AuthenticatedTasksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/intelligence/': {
-      id: '/_authenticated/intelligence/'
-      path: '/intelligence'
-      fullPath: '/intelligence/'
-      preLoaderRoute: typeof AuthenticatedIntelligenceIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/team/workers': {
-      id: '/_authenticated/team/workers'
-      path: '/team/workers'
-      fullPath: '/team/workers'
-      preLoaderRoute: typeof AuthenticatedTeamWorkersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/team/payroll': {
-      id: '/_authenticated/team/payroll'
-      path: '/team/payroll'
-      fullPath: '/team/payroll'
-      preLoaderRoute: typeof AuthenticatedTeamPayrollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/team/attendance': {
-      id: '/_authenticated/team/attendance'
-      path: '/team/attendance'
-      fullPath: '/team/attendance'
-      preLoaderRoute: typeof AuthenticatedTeamAttendanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/intelligence/scan': {
-      id: '/_authenticated/intelligence/scan'
-      path: '/intelligence/scan'
-      fullPath: '/intelligence/scan'
-      preLoaderRoute: typeof AuthenticatedIntelligenceScanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/intelligence/predictive': {
-      id: '/_authenticated/intelligence/predictive'
-      path: '/intelligence/predictive'
-      fullPath: '/intelligence/predictive'
-      preLoaderRoute: typeof AuthenticatedIntelligencePredictiveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/intelligence/assistant': {
-      id: '/_authenticated/intelligence/assistant'
-      path: '/intelligence/assistant'
-      fullPath: '/intelligence/assistant'
-      preLoaderRoute: typeof AuthenticatedIntelligenceAssistantRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/reports': {
-      id: '/_authenticated/farm/reports'
-      path: '/farm/reports'
-      fullPath: '/farm/reports'
-      preLoaderRoute: typeof AuthenticatedFarmReportsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/poultry': {
-      id: '/_authenticated/farm/poultry'
-      path: '/farm/poultry'
-      fullPath: '/farm/poultry'
-      preLoaderRoute: typeof AuthenticatedFarmPoultryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/orchards': {
-      id: '/_authenticated/farm/orchards'
-      path: '/farm/orchards'
-      fullPath: '/farm/orchards'
-      preLoaderRoute: typeof AuthenticatedFarmOrchardsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/harvests': {
-      id: '/_authenticated/farm/harvests'
-      path: '/farm/harvests'
-      fullPath: '/farm/harvests'
-      preLoaderRoute: typeof AuthenticatedFarmHarvestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/feed': {
-      id: '/_authenticated/farm/feed'
-      path: '/farm/feed'
-      fullPath: '/farm/feed'
-      preLoaderRoute: typeof AuthenticatedFarmFeedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/events': {
-      id: '/_authenticated/farm/events'
-      path: '/farm/events'
-      fullPath: '/farm/events'
-      preLoaderRoute: typeof AuthenticatedFarmEventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/assets': {
-      id: '/_authenticated/farm/assets'
-      path: '/farm/assets'
-      fullPath: '/farm/assets'
-      preLoaderRoute: typeof AuthenticatedFarmAssetsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/apiary': {
-      id: '/_authenticated/farm/apiary'
-      path: '/farm/apiary'
-      fullPath: '/farm/apiary'
-      preLoaderRoute: typeof AuthenticatedFarmApiaryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/business/stock': {
-      id: '/_authenticated/business/stock'
-      path: '/business/stock'
-      fullPath: '/business/stock'
-      preLoaderRoute: typeof AuthenticatedBusinessStockRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/business/sales': {
-      id: '/_authenticated/business/sales'
-      path: '/business/sales'
-      fullPath: '/business/sales'
-      preLoaderRoute: typeof AuthenticatedBusinessSalesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/business/marketplace': {
-      id: '/_authenticated/business/marketplace'
-      path: '/business/marketplace'
-      fullPath: '/business/marketplace'
-      preLoaderRoute: typeof AuthenticatedBusinessMarketplaceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/business/agri-finance': {
-      id: '/_authenticated/business/agri-finance'
-      path: '/business/agri-finance'
-      fullPath: '/business/agri-finance'
-      preLoaderRoute: typeof AuthenticatedBusinessAgriFinanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/livestock/medication': {
-      id: '/_authenticated/farm/livestock/medication'
-      path: '/farm/livestock/medication'
-      fullPath: '/farm/livestock/medication'
-      preLoaderRoute: typeof AuthenticatedFarmLivestockMedicationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/livestock/health': {
-      id: '/_authenticated/farm/livestock/health'
-      path: '/farm/livestock/health'
-      fullPath: '/farm/livestock/health'
-      preLoaderRoute: typeof AuthenticatedFarmLivestockHealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/livestock/groups': {
-      id: '/_authenticated/farm/livestock/groups'
-      path: '/farm/livestock/groups'
-      fullPath: '/farm/livestock/groups'
-      preLoaderRoute: typeof AuthenticatedFarmLivestockGroupsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/livestock/breeding': {
-      id: '/_authenticated/farm/livestock/breeding'
-      path: '/farm/livestock/breeding'
-      fullPath: '/farm/livestock/breeding'
-      preLoaderRoute: typeof AuthenticatedFarmLivestockBreedingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/livestock/animals': {
-      id: '/_authenticated/farm/livestock/animals'
-      path: '/farm/livestock/animals'
-      fullPath: '/farm/livestock/animals'
-      preLoaderRoute: typeof AuthenticatedFarmLivestockAnimalsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/crops/lifecycle': {
-      id: '/_authenticated/farm/crops/lifecycle'
-      path: '/farm/crops/lifecycle'
-      fullPath: '/farm/crops/lifecycle'
-      preLoaderRoute: typeof AuthenticatedFarmCropsLifecycleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/crops/fields': {
-      id: '/_authenticated/farm/crops/fields'
-      path: '/farm/crops/fields'
-      fullPath: '/farm/crops/fields'
-      preLoaderRoute: typeof AuthenticatedFarmCropsFieldsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/crops/diseases': {
-      id: '/_authenticated/farm/crops/diseases'
-      path: '/farm/crops/diseases'
-      fullPath: '/farm/crops/diseases'
-      preLoaderRoute: typeof AuthenticatedFarmCropsDiseasesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/business/finances/revenue': {
-      id: '/_authenticated/business/finances/revenue'
-      path: '/business/finances/revenue'
-      fullPath: '/business/finances/revenue'
-      preLoaderRoute: typeof AuthenticatedBusinessFinancesRevenueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/business/finances/report': {
-      id: '/_authenticated/business/finances/report'
-      path: '/business/finances/report'
-      fullPath: '/business/finances/report'
-      preLoaderRoute: typeof AuthenticatedBusinessFinancesReportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/business/finances/pnl': {
-      id: '/_authenticated/business/finances/pnl'
-      path: '/business/finances/pnl'
-      fullPath: '/business/finances/pnl'
-      preLoaderRoute: typeof AuthenticatedBusinessFinancesPnlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/business/finances/expenses': {
-      id: '/_authenticated/business/finances/expenses'
-      path: '/business/finances/expenses'
-      fullPath: '/business/finances/expenses'
-      preLoaderRoute: typeof AuthenticatedBusinessFinancesExpensesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/livestock/production/wool-meat': {
-      id: '/_authenticated/farm/livestock/production/wool-meat'
-      path: '/farm/livestock/production/wool-meat'
-      fullPath: '/farm/livestock/production/wool-meat'
-      preLoaderRoute: typeof AuthenticatedFarmLivestockProductionWoolMeatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/livestock/production/eggs': {
-      id: '/_authenticated/farm/livestock/production/eggs'
-      path: '/farm/livestock/production/eggs'
-      fullPath: '/farm/livestock/production/eggs'
-      preLoaderRoute: typeof AuthenticatedFarmLivestockProductionEggsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/farm/livestock/production/dairy': {
-      id: '/_authenticated/farm/livestock/production/dairy'
-      path: '/farm/livestock/production/dairy'
-      fullPath: '/farm/livestock/production/dairy'
-      preLoaderRoute: typeof AuthenticatedFarmLivestockProductionDairyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-  }
-}
-
-const rootRouteChildren: RootRouteChildren = {
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedTasksRoute: AuthenticatedTasksRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedBusinessAgriFinanceRoute: AuthenticatedBusinessAgriFinanceRoute,
@@ -833,6 +851,14 @@ const rootRouteChildren: RootRouteChildren = {
     AuthenticatedFarmLivestockProductionEggsRoute,
   AuthenticatedFarmLivestockProductionWoolMeatRoute:
     AuthenticatedFarmLivestockProductionWoolMeatRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
+const rootRouteChildren: RootRouteChildren = {
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
