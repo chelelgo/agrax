@@ -5,7 +5,7 @@ import { Brain, Sparkles, TrendingUp, AlertTriangle } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-export const Route = createFileRoute("/_authenticated/intelligence/index")({
+export const Route = createFileRoute("/_authenticated/intelligence/")({
   head: () => ({ meta: [{ title: "Agrax AI Dashboard" }] }),
   component: IntelligenceDashboard,
 });
