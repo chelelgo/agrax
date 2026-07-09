@@ -195,7 +195,6 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                 key={item.to}
                 to={item.to}
                 onClick={onNavigate}
-                preserveSearch
                 className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
                   active
                     ? "bg-sidebar-primary text-white"
@@ -252,7 +251,6 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                         key={c.to}
                         to={c.to}
                         onClick={onNavigate}
-                        preserveSearch
                         className={`flex items-center rounded-md py-1.5 pl-9 pr-2.5 text-[12px] transition-colors ${
                           active
                             ? "bg-sidebar-primary/25 text-sidebar-primary"
@@ -281,7 +279,14 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
             Help & docs
           </button>
-          <button className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12px] text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white/85">
+          <button
+            onClick={async () => {
+              const { supabase } = await import("@/integrations/supabase/client");
+              await supabase.auth.signOut();
+              window.location.href = "/auth";
+            }}
+            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12px] text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white/85"
+          >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
             Sign out
           </button>

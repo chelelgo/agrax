@@ -81,7 +81,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={m.key}
               to={m.to as any}
-              preserveSearch
               className={`flex flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-medium transition-colors ${
                 isActive ? "text-primary" : "text-muted-foreground"
               }`}
