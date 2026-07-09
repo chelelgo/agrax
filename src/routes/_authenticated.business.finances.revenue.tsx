@@ -18,7 +18,7 @@ import {
 import { Banknote, TrendingUp, Wallet, Plus } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/business/finances/revenue")({
+export const Route = createFileRoute("/_authenticated/business/finances/revenue")({
   head: () => ({
     meta: [
       { title: "Revenue · Agrax" },

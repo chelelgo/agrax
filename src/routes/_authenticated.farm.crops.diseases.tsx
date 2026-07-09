@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CropScanner } from "./intelligence.scan";
 
-export const Route = createFileRoute("/farm/crops/diseases")({
+export const Route = createFileRoute("/_authenticated/farm/crops/diseases")({
   head: () => ({ meta: [{ title: "Diseases & Treatment · Crops" }] }),
   component: () => (
     <CropScanner

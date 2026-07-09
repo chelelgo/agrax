@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export const Route = createFileRoute("/farm/orchards")({
+export const Route = createFileRoute("/_authenticated/farm/orchards")({
   head: () => ({ meta: [{ title: "Orchards & Nursery · AgriOS" }, { name: "description", content: "Dual-revenue orchards: fruit harvest + sapling nursery." }] }),
   component: OrchardsPage,
 });

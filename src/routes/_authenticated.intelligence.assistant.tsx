@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, Sparkles, User2 } from "lucide-react";
 
-export const Route = createFileRoute("/intelligence/assistant")({
+export const Route = createFileRoute("/_authenticated/intelligence/assistant")({
   head: () => ({ meta: [{ title: "Agrax AI Assistant" }] }),
   component: AssistantPage,
 });

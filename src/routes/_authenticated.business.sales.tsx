@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
-export const Route = createFileRoute("/business/sales")({
+export const Route = createFileRoute("/_authenticated/business/sales")({
   head: () => ({ meta: [{ title: "Sales & Dispatch · AgriOS" }, { name: "description", content: "Unified order, invoice & dispatch hub for all farm products." }] }),
   component: SalesPage,
 });

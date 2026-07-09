@@ -12,7 +12,7 @@ import {
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/business/agri-finance")({
+export const Route = createFileRoute("/_authenticated/business/agri-finance")({
   head: () => ({
     meta: [
       { title: "Agrax Agri-Finance" },

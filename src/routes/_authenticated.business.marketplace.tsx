@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/business/marketplace")({
+export const Route = createFileRoute("/_authenticated/business/marketplace")({
   head: () => ({ meta: [{ title: "B2B Marketplace · AgriOS" }, { name: "description", content: "List harvested batches for wholesale buyers." }] }),
   component: MarketplacePage,
 });

@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Camera, Upload, ScanLine, Leaf, X } from "lucide-react";
 
-export const Route = createFileRoute("/intelligence/scan")({
+export const Route = createFileRoute("/_authenticated/intelligence/scan")({
   head: () => ({ meta: [{ title: "Scan a Crop / Disease" }] }),
   component: ScanPage,
 });
