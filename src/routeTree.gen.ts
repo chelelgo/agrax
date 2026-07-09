@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated.tasks'
@@ -47,6 +48,11 @@ import { Route as AuthenticatedFarmLivestockProductionWoolMeatRouteImport } from
 import { Route as AuthenticatedFarmLivestockProductionEggsRouteImport } from './routes/_authenticated.farm.livestock.production.eggs'
 import { Route as AuthenticatedFarmLivestockProductionDairyRouteImport } from './routes/_authenticated.farm.livestock.production.dairy'
 
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
@@ -264,6 +270,7 @@ const AuthenticatedFarmLivestockProductionDairyRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/auth': typeof AuthRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
   '/business/marketplace': typeof AuthenticatedBusinessMarketplaceRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByFullPath {
   '/farm/livestock/production/wool-meat': typeof AuthenticatedFarmLivestockProductionWoolMeatRoute
 }
 export interface FileRoutesByTo {
+  '/auth': typeof AuthRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/': typeof AuthenticatedIndexRoute
   '/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
@@ -341,6 +349,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/auth': typeof AuthRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
@@ -382,6 +391,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/tasks'
     | '/business/agri-finance'
     | '/business/marketplace'
@@ -419,6 +429,7 @@ export interface FileRouteTypes {
     | '/farm/livestock/production/wool-meat'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/auth'
     | '/tasks'
     | '/'
     | '/business/agri-finance'
@@ -458,6 +469,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/auth'
     | '/_authenticated/tasks'
     | '/_authenticated/'
     | '/_authenticated/business/agri-finance'
@@ -498,10 +510,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
@@ -859,6 +879,7 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
