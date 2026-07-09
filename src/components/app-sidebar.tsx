@@ -279,7 +279,14 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
             Help & docs
           </button>
-          <button className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12px] text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white/85">
+          <button
+            onClick={async () => {
+              const { supabase } = await import("@/integrations/supabase/client");
+              await supabase.auth.signOut();
+              window.location.href = "/auth";
+            }}
+            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12px] text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white/85"
+          >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
             Sign out
           </button>
