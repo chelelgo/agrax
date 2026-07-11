@@ -28,7 +28,7 @@ function AuthPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/" });
+      if (data.user) navigate({ to: "/dashboard" });
       else setChecking(false);
     });
   }, [navigate]);
@@ -41,7 +41,7 @@ function AuthPage() {
     if (error) return toast.error(error.message);
     toast.success("Welcome back to Agrax");
     router.invalidate();
-    navigate({ to: "/" });
+    navigate({ to: "/dashboard" });
   }
 
   async function handleSignUp(e: React.FormEvent) {
@@ -73,7 +73,7 @@ function AuthPage() {
     }
     if (result.redirected) return; // browser will redirect
     router.invalidate();
-    navigate({ to: "/" });
+    navigate({ to: "/dashboard" });
   }
 
   async function handleForgot() {
