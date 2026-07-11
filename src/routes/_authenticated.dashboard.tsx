@@ -11,7 +11,7 @@ import { kpis, cashFlow90Days, dailyProduction, healthLogs, plots } from "@/lib/
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
-export const Route = createFileRoute("/_authenticated/")({
+export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard · AgriOS" },
