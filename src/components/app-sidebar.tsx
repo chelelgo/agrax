@@ -58,7 +58,7 @@ type NavSection = { kind: "section"; label: string };
 type SidebarItem = NavTop | NavSection | NavGroup | (NavLeaf & { icon: LucideIcon });
 
 export const sidebarItems: SidebarItem[] = [
-  { kind: "top", to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { kind: "top", to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { kind: "top", to: "/tasks", label: "Tasks & alerts", icon: Bell, badge: 4 },
 
   { kind: "section", label: "Farm" },
@@ -126,7 +126,7 @@ export const sidebarItems: SidebarItem[] = [
 
 // Preserve topModules export for AppShell mobile tab bar
 export const topModules = [
-  { key: "dashboard", to: "/", label: "Dashboard", icon: LayoutDashboard, matchPrefix: undefined as string | undefined },
+  { key: "dashboard", to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, matchPrefix: undefined as string | undefined },
   { key: "tasks", to: "/tasks", label: "Tasks", icon: Bell, matchPrefix: "/tasks" },
   { key: "farm", to: "/farm/livestock/animals", label: "Farm", icon: Sprout, matchPrefix: "/farm" },
   { key: "business", to: "/business/sales", label: "Business", icon: Store, matchPrefix: "/business" },
