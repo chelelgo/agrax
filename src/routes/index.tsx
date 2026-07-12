@@ -909,102 +909,77 @@ function Testimonials() {
    Pricing
    ──────────────────────────────────────────── */
 function Pricing() {
-  const [period, setPeriod] = useState<"monthly" | "quarterly" | "yearly">("monthly");
-  const price =
-    period === "monthly" ? { v: "$3.00", note: "billed monthly" }
-    : period === "quarterly" ? { v: "$2.70", note: "billed as $8.10/quarter · Save 10%" }
-    : { v: "$2.25", note: "billed as $27/year · Save 25%" };
-
-  const Toggle = ({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) => (
-    <button
-      onClick={onClick}
-      className="rounded-full px-4 py-2 text-[13px] font-medium transition"
-      style={{
-        background: active ? C.navy : "#fff",
-        color: active ? "#fff" : C.navy,
-        border: `1px solid ${active ? C.navy : C.border}`,
-      }}
-    >{label}</button>
-  );
-
-  const cards: Array<{
-    name: string; featured?: boolean; ctaLabel: string; ctaSolid: boolean; note?: string;
-    features: string[];
-  }> = [
-    {
-      name: "Starter",
-      ctaLabel: "Start free trial", ctaSolid: false, note: "30 days free · No card required",
-      features: ["1 farm location", "Up to 3 team members", "Livestock + Crops modules", "Basic reports", "Sales & dispatch", "Email support"],
-    },
-    {
-      name: "Growth", featured: true, ctaLabel: "Start free trial", ctaSolid: true,
-      features: ["Up to 5 farm locations", "Unlimited team members", "All farming modules", "AI assistant + disease scan", "Marketplace listing", "Agrax Agri-Finance access", "Priority support"],
-    },
-    {
-      name: "Cooperative", ctaLabel: "Contact us", ctaSolid: false, note: "Custom pricing for large cooperatives",
-      features: ["Unlimited farm locations", "Cooperative dashboard", "Everything in Growth", "Consolidated reporting", "Bulk payroll management", "Dedicated account manager", "Investor-ready reports"],
-    },
+  const included = [
+    "Unlimited animals, plots, hives & flocks",
+    "Livestock · Crops & Acres · Orchard & Nursery",
+    "Poultry · Apiary · Feed Inventory · Farm Assets · Harvests",
+    "Business — Sales & Dispatch, Revenue, Expenses, P&L",
+    "Team — Workers, Attendance & Payroll",
+    "Intelligence — AI assistant + disease scan",
+    "Agrax Agri-Finance credit profile",
+    "Marketplace listing for verified farmers",
+    "Unlimited team members & workers",
+    "Priority email & WhatsApp support",
   ];
-
   return (
     <section id="pricing" style={{ background: C.cream, padding: "96px 5%" }}>
       <div className="mx-auto max-w-[1240px]">
         <div className="text-center">
-          <Eyebrow icon={<Tag size={14} />} label="Simple pricing" />
+          <Eyebrow icon={<Tag size={14} />} label="Launch pricing" />
           <h2 className="mt-3 mx-auto max-w-3xl" style={{ ...serif, fontSize: "clamp(28px,4vw,44px)", lineHeight: 1.15, color: C.navy }}>
-            One price. Every feature.<br />No surprises.
+            One plan. Every feature.<br />Every farmer.
           </h2>
           <p className="mt-4 mx-auto max-w-xl" style={{ color: C.muted, fontSize: 16, lineHeight: 1.7 }}>
-            We believe every farmer deserves the best tools. Agrax starts at just $3/month — less than a cup of coffee — for the full platform.
+            No tiers. No upsells. At launch, every Agrax farm gets the full platform for one flat monthly price — less than a cup of coffee.
           </p>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Toggle active={period === "monthly"} onClick={() => setPeriod("monthly")} label="Monthly" />
-          <Toggle active={period === "quarterly"} onClick={() => setPeriod("quarterly")} label="Quarterly" />
-          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: C.goldPale, color: C.gold }}>Save 10%</span>
-          <Toggle active={period === "yearly"} onClick={() => setPeriod("yearly")} label="Yearly" />
-          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: C.greenPale, color: C.green }}>Save 25%</span>
-        </div>
+        <div className="mt-14 mx-auto max-w-[560px]">
+          <Reveal>
+            <div className="relative" style={{
+              background: "#fff", borderRadius: 22, padding: 40,
+              border: `1.5px solid ${C.green}`,
+              boxShadow: `0 24px 70px rgba(46,155,63,0.18)`,
+            }}>
+              <div className="absolute left-1/2 -translate-x-1/2" style={{
+                top: -14, background: C.green, color: "#fff", fontSize: 12, fontWeight: 600,
+                padding: "6px 14px", borderRadius: 20,
+              }}>Launch price · Everyone gets everything</div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3 max-w-[1000px] mx-auto">
-          {cards.map((c, i) => (
-            <Reveal key={c.name} delay={i * 0.1}>
-              <div className="relative h-full" style={{
-                background: "#fff", borderRadius: 18, padding: 32,
-                border: c.featured ? `1.5px solid ${C.green}` : `1px solid ${C.border}`,
-                boxShadow: c.featured ? `0 20px 60px rgba(46,155,63,0.15)` : "0 4px 20px rgba(11,45,78,0.04)",
-              }}>
-                {c.featured && (
-                  <div className="absolute left-1/2 -translate-x-1/2" style={{
-                    top: -14, background: C.green, color: "#fff", fontSize: 12, fontWeight: 600,
-                    padding: "6px 14px", borderRadius: 20,
-                  }}>Most Popular</div>
-                )}
-                <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>{c.name}</div>
-                <div className="mt-3 flex items-baseline gap-1">
-                  <span style={{ ...serif, fontSize: 48, color: C.navy, fontWeight: 700, lineHeight: 1 }}>{price.v}</span>
-                  <span style={{ color: C.muted, fontSize: 14 }}>/month</span>
+              <div className="text-center">
+                <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>
+                  Agrax Complete
                 </div>
-                <div className="mt-1" style={{ color: C.muted, fontSize: 13 }}>{price.note}</div>
-                <ul className="mt-6 space-y-3">
-                  {c.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-[14px]" style={{ color: C.navy }}>
-                      <Check size={16} style={{ color: C.green, marginTop: 3, flexShrink: 0 }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/auth"
-                  className="mt-8 block rounded-lg py-3 text-center text-[14px] font-medium"
-                  style={c.ctaSolid
-                    ? { background: C.green, color: "#fff" }
-                    : { border: `1.5px solid ${C.navy}`, color: C.navy }}
-                >{c.ctaLabel}</Link>
-                {c.note && <div className="mt-3 text-center" style={{ color: C.muted, fontSize: 12 }}>{c.note}</div>}
+                <div className="mt-4 flex items-baseline justify-center gap-1">
+                  <span style={{ ...serif, fontSize: 72, color: C.navy, fontWeight: 700, lineHeight: 1 }}>$3</span>
+                  <span style={{ color: C.muted, fontSize: 16 }}>/ month / farm</span>
+                </div>
+                <div className="mt-2" style={{ color: C.muted, fontSize: 13 }}>
+                  Billed monthly · Cancel anytime · 30-day free trial
+                </div>
               </div>
-            </Reveal>
-          ))}
+
+              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+                {included.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-[14px]" style={{ color: C.navy }}>
+                    <Check size={16} style={{ color: C.green, marginTop: 3, flexShrink: 0 }} /> <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                to="/auth"
+                search={{ mode: "signup" }}
+                className="agrax-btn mt-10 block rounded-lg py-4 text-center text-[15px] font-semibold"
+                style={{ background: C.green, color: "#fff", boxShadow: "0 10px 30px rgba(46,155,63,0.28)" }}
+              >
+                Start 30-day free trial
+              </Link>
+              <div className="mt-3 text-center" style={{ color: C.muted, fontSize: 12 }}>
+                No credit card required · Set up your farm in 2 minutes
+              </div>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
