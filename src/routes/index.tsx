@@ -154,7 +154,7 @@ function Nav() {
     <nav
       className="agrax-nav fixed inset-x-0 top-0 z-50"
       style={{
-        height: 68,
+        height: 84,
         background: "rgba(255,255,255,0.85)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
@@ -165,7 +165,7 @@ function Nav() {
     >
       <div className="mx-auto flex h-full max-w-[1240px] items-center justify-between px-[5%]">
         <a href="#top" className="flex items-center gap-2" aria-label="Agrax home">
-          <img src={agraxLogo.url} alt="Agrax logo" style={{ height: 38, width: "auto" }} />
+          <img src={agraxLogo.url} alt="Agrax logo" style={{ height: 56, width: "auto" }} />
         </a>
         <div className="hidden items-center gap-8 lg:flex">
           {links.map((l) => (
@@ -235,7 +235,7 @@ function Hero() {
       className="relative overflow-hidden"
       style={{
         minHeight: "100vh",
-        paddingTop: 68,
+        paddingTop: 84,
         background: `linear-gradient(135deg, #0F3D6E 0%, ${C.navy} 55%, #0B4D2E 100%)`,
       }}
     >
@@ -507,6 +507,7 @@ function ModuleWalk() {
         h2={<>Know every animal.<br />Miss nothing.</>}
         body="Track lifecycle events, milk production, health checks and breeding cycles down to the individual animal. Agrax flags anomalies before they cost you."
         features={[
+          "6 sub-modules: Animals · Groups · Health · Breeding · Production · Medication",
           "Daily milking logs with fat %, protein %, and SCC alerts",
           "One-click quarantine toggle — flags milk as market-unsafe",
           "Automated calving alerts and breeding cycle tracking",
@@ -519,6 +520,7 @@ function ModuleWalk() {
         h2={<>From seed to sale.<br />Every plot tracked.</>}
         body="Manage every field with GPS-linked plot registries. Snap a photo of a suspicious leaf and Agrax's AI returns a diagnosis and treatment plan in seconds."
         features={[
+          "3 sub-modules: Fields & Plots · Crop Lifecycle · Disease & Treatment",
           "Plot registry with GPS and cost-per-acre tracking",
           "5-stage crop lifecycle: Seedling → Harvest",
           "AI disease scan: photograph a leaf, get a diagnosis",
@@ -526,7 +528,33 @@ function ModuleWalk() {
         ]}
         mock={<CropsMock />}
       />
+      <FarmSubModules />
       <WalkRow bg={C.white} number="03" reverse={false}
+        badge={{ label: "Business", emoji: "💼", tone: "navy" }}
+        h2={<>Run the business<br />side of your farm.</>}
+        body="Every sale, every expense, every shilling accounted for. Agrax turns your farm operations into clean, exportable financials — ready for tax, investors or credit."
+        features={[
+          "Sales & Dispatch — invoices, deliveries, buyer records",
+          "Revenue — every income stream tagged to a module",
+          "Expenses — feed, inputs, labour, veterinary, fuel",
+          "Profit & Loss — live P&L per enterprise (dairy / crops / poultry)",
+          "Financial reports — export-ready in one click",
+        ]}
+        mock={<BusinessMock />}
+      />
+      <WalkRow bg={C.cream} number="04" reverse
+        badge={{ label: "Team", emoji: "👥", tone: "green" }}
+        h2={<>Your workers.<br />Managed properly.</>}
+        body="Register every worker, track attendance in the field, and run payroll with a single click. No more paper registers, no more payday guesswork."
+        features={[
+          "Workers — full staff registry with roles & documents",
+          "Attendance — daily clock-in with photo & GPS proof",
+          "Payroll — automated wages from attendance records",
+          "Role-based access — each worker sees only their tasks",
+        ]}
+        mock={<TeamMock />}
+      />
+      <WalkRow bg={C.white} number="05" reverse={false}
         badge={{ label: "Intelligence", emoji: "🧠", tone: "gold" }}
         h2={<>Your farm's<br />AI co-pilot.</>}
         body="Ask Agrax anything about your farm. It reads your own production data, flags silent problems, and tells you when to sell for the best price."
@@ -538,7 +566,7 @@ function ModuleWalk() {
         ]}
         mock={<AiMock />}
       />
-      <WalkRow bg={C.cream} number="04" reverse
+      <WalkRow bg={C.cream} number="06" reverse
         badge={{ label: "Agri-Finance", emoji: "💳", tone: "navy" }}
         h2={<>Your farm record<br />is your credit score.</>}
         body="Every log you make quietly builds a verified financial profile. Apply for loans, insurance and inputs directly — no branch visits, no paperwork."
@@ -551,6 +579,47 @@ function ModuleWalk() {
         mock={<FinanceMock />}
       />
     </section>
+  );
+}
+
+function FarmSubModules() {
+  const subs = [
+    { emoji: "🌳", name: "Orchard & Nursery", body: "Fruit trees, seedlings, propagation cycles." },
+    { emoji: "🐓", name: "Poultry Lifecycle", body: "Chicks → layers/broilers, feed conversion, mortality." },
+    { emoji: "🐝", name: "Apiary Ecosystem", body: "Hives, colonies, honey yield, queen tracking." },
+    { emoji: "🌾", name: "Feed Inventory", body: "Silage, concentrates, mineral stock and consumption." },
+    { emoji: "🚜", name: "Farm Assets", body: "Machinery, buildings, irrigation, depreciation." },
+    { emoji: "🧺", name: "Harvests", body: "Every harvest logged, weighed and costed." },
+  ];
+  return (
+    <div style={{ background: C.white, padding: "72px 5%" }}>
+      <div className="mx-auto max-w-[1240px]">
+        <div className="text-center">
+          <Eyebrow icon={<Sparkles size={14} />} label="Also inside the Farm module" />
+          <h2 className="mt-3 mx-auto max-w-3xl" style={{ ...serif, fontSize: "clamp(24px,3.2vw,36px)", lineHeight: 1.15, color: C.navy }}>
+            Six more enterprises. One farm.
+          </h2>
+          <p className="mt-3 mx-auto max-w-xl" style={{ color: C.muted, fontSize: 15, lineHeight: 1.7 }}>
+            Whatever your farm produces, Agrax has a home for it — with its own logs, KPIs and reports.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {subs.map((s, i) => (
+            <Reveal key={s.name} delay={(i % 3) * 0.08}>
+              <div className="agrax-feat-card h-full" style={{
+                background: "#fff", border: `1px solid ${C.border}`, borderRadius: 14, padding: 22,
+              }}>
+                <div className="flex items-center gap-3">
+                  <span className="grid place-items-center" style={{ width: 44, height: 44, borderRadius: 10, background: C.greenPale, fontSize: 22 }}>{s.emoji}</span>
+                  <div style={{ color: C.navy, fontWeight: 700, fontSize: 15 }}>{s.name}</div>
+                </div>
+                <p className="mt-3" style={{ color: C.muted, fontSize: 13.5, lineHeight: 1.6 }}>{s.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -717,6 +786,77 @@ function FinanceMock() {
   );
 }
 
+function BusinessMock() {
+  const rows = [
+    { l: "Dairy sales", v: "KES 184,500", c: C.green },
+    { l: "Crop sales", v: "KES 92,300", c: C.green },
+    { l: "Feed & inputs", v: "-KES 61,200", c: "#DC2626" },
+    { l: "Labour & payroll", v: "-KES 44,000", c: "#DC2626" },
+  ];
+  return (
+    <>
+      <MockHeader title="Business — Profit & Loss" badge="This month" />
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {[
+          { l: "Revenue", v: "276.8K", c: C.green },
+          { l: "Expenses", v: "105.2K", c: "#DC2626" },
+          { l: "Net profit", v: "171.6K", c: C.navy },
+        ].map((s) => (
+          <div key={s.l} style={{ background: C.cream, borderRadius: 10, padding: 10 }}>
+            <div style={{ color: C.muted, fontSize: 11 }}>{s.l}</div>
+            <div style={{ ...serif, fontSize: 18, color: s.c, fontWeight: 700 }}>{s.v}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 divide-y" style={{ borderColor: C.border }}>
+        {rows.map((r) => (
+          <div key={r.l} className="flex items-center justify-between py-2 text-[13px]">
+            <span style={{ color: C.navy }}>{r.l}</span>
+            <span style={{ color: r.c, fontWeight: 600 }}>{r.v}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function TeamMock() {
+  const staff = [
+    { n: "Wanjiru M.", r: "Herdsman", s: "Clocked in · 06:12", ok: true },
+    { n: "Otieno K.", r: "Field lead", s: "Clocked in · 06:34", ok: true },
+    { n: "Achieng P.", r: "Milk parlour", s: "Absent", ok: false },
+  ];
+  return (
+    <>
+      <MockHeader title="Team — Attendance" badge="Today" />
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {[
+          { l: "Workers", v: 14, c: C.navy },
+          { l: "Present", v: 12, c: C.green },
+          { l: "Payroll due", v: "KES 44K", c: C.gold },
+        ].map((s) => (
+          <div key={s.l} style={{ background: C.cream, borderRadius: 10, padding: 10 }}>
+            <div style={{ color: C.muted, fontSize: 11 }}>{s.l}</div>
+            <div style={{ ...serif, fontSize: 18, color: s.c, fontWeight: 700 }}>{s.v}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 divide-y" style={{ borderColor: C.border }}>
+        {staff.map((r) => (
+          <div key={r.n} className="flex items-center justify-between py-2 text-[13px]">
+            <div>
+              <div style={{ color: C.navy, fontWeight: 600 }}>{r.n}</div>
+              <div style={{ color: C.muted, fontSize: 11 }}>{r.r}</div>
+            </div>
+            <span style={{ color: r.ok ? C.green : "#DC2626", fontSize: 12 }}>{r.s}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+
 /* ────────────────────────────────────────────
    Testimonials
    ──────────────────────────────────────────── */
@@ -769,102 +909,76 @@ function Testimonials() {
    Pricing
    ──────────────────────────────────────────── */
 function Pricing() {
-  const [period, setPeriod] = useState<"monthly" | "quarterly" | "yearly">("monthly");
-  const price =
-    period === "monthly" ? { v: "$3.00", note: "billed monthly" }
-    : period === "quarterly" ? { v: "$2.70", note: "billed as $8.10/quarter · Save 10%" }
-    : { v: "$2.25", note: "billed as $27/year · Save 25%" };
-
-  const Toggle = ({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) => (
-    <button
-      onClick={onClick}
-      className="rounded-full px-4 py-2 text-[13px] font-medium transition"
-      style={{
-        background: active ? C.navy : "#fff",
-        color: active ? "#fff" : C.navy,
-        border: `1px solid ${active ? C.navy : C.border}`,
-      }}
-    >{label}</button>
-  );
-
-  const cards: Array<{
-    name: string; featured?: boolean; ctaLabel: string; ctaSolid: boolean; note?: string;
-    features: string[];
-  }> = [
-    {
-      name: "Starter",
-      ctaLabel: "Start free trial", ctaSolid: false, note: "30 days free · No card required",
-      features: ["1 farm location", "Up to 3 team members", "Livestock + Crops modules", "Basic reports", "Sales & dispatch", "Email support"],
-    },
-    {
-      name: "Growth", featured: true, ctaLabel: "Start free trial", ctaSolid: true,
-      features: ["Up to 5 farm locations", "Unlimited team members", "All farming modules", "AI assistant + disease scan", "Marketplace listing", "Agrax Agri-Finance access", "Priority support"],
-    },
-    {
-      name: "Cooperative", ctaLabel: "Contact us", ctaSolid: false, note: "Custom pricing for large cooperatives",
-      features: ["Unlimited farm locations", "Cooperative dashboard", "Everything in Growth", "Consolidated reporting", "Bulk payroll management", "Dedicated account manager", "Investor-ready reports"],
-    },
+  const included = [
+    "Unlimited animals, plots, hives & flocks",
+    "Livestock · Crops & Acres · Orchard & Nursery",
+    "Poultry · Apiary · Feed Inventory · Farm Assets · Harvests",
+    "Business — Sales & Dispatch, Revenue, Expenses, P&L",
+    "Team — Workers, Attendance & Payroll",
+    "Intelligence — AI assistant + disease scan",
+    "Agrax Agri-Finance credit profile",
+    "Marketplace listing for verified farmers",
+    "Unlimited team members & workers",
+    "Priority email & WhatsApp support",
   ];
-
   return (
     <section id="pricing" style={{ background: C.cream, padding: "96px 5%" }}>
       <div className="mx-auto max-w-[1240px]">
         <div className="text-center">
-          <Eyebrow icon={<Tag size={14} />} label="Simple pricing" />
+          <Eyebrow icon={<Tag size={14} />} label="Launch pricing" />
           <h2 className="mt-3 mx-auto max-w-3xl" style={{ ...serif, fontSize: "clamp(28px,4vw,44px)", lineHeight: 1.15, color: C.navy }}>
-            One price. Every feature.<br />No surprises.
+            One plan. Every feature.<br />Every farmer.
           </h2>
           <p className="mt-4 mx-auto max-w-xl" style={{ color: C.muted, fontSize: 16, lineHeight: 1.7 }}>
-            We believe every farmer deserves the best tools. Agrax starts at just $3/month — less than a cup of coffee — for the full platform.
+            No tiers. No upsells. At launch, every Agrax farm gets the full platform for one flat monthly price — less than a cup of coffee.
           </p>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Toggle active={period === "monthly"} onClick={() => setPeriod("monthly")} label="Monthly" />
-          <Toggle active={period === "quarterly"} onClick={() => setPeriod("quarterly")} label="Quarterly" />
-          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: C.goldPale, color: C.gold }}>Save 10%</span>
-          <Toggle active={period === "yearly"} onClick={() => setPeriod("yearly")} label="Yearly" />
-          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: C.greenPale, color: C.green }}>Save 25%</span>
-        </div>
+        <div className="mt-14 mx-auto max-w-[560px]">
+          <Reveal>
+            <div className="relative" style={{
+              background: "#fff", borderRadius: 22, padding: 40,
+              border: `1.5px solid ${C.green}`,
+              boxShadow: `0 24px 70px rgba(46,155,63,0.18)`,
+            }}>
+              <div className="absolute left-1/2 -translate-x-1/2" style={{
+                top: -14, background: C.green, color: "#fff", fontSize: 12, fontWeight: 600,
+                padding: "6px 14px", borderRadius: 20,
+              }}>Launch price · Everyone gets everything</div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3 max-w-[1000px] mx-auto">
-          {cards.map((c, i) => (
-            <Reveal key={c.name} delay={i * 0.1}>
-              <div className="relative h-full" style={{
-                background: "#fff", borderRadius: 18, padding: 32,
-                border: c.featured ? `1.5px solid ${C.green}` : `1px solid ${C.border}`,
-                boxShadow: c.featured ? `0 20px 60px rgba(46,155,63,0.15)` : "0 4px 20px rgba(11,45,78,0.04)",
-              }}>
-                {c.featured && (
-                  <div className="absolute left-1/2 -translate-x-1/2" style={{
-                    top: -14, background: C.green, color: "#fff", fontSize: 12, fontWeight: 600,
-                    padding: "6px 14px", borderRadius: 20,
-                  }}>Most Popular</div>
-                )}
-                <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>{c.name}</div>
-                <div className="mt-3 flex items-baseline gap-1">
-                  <span style={{ ...serif, fontSize: 48, color: C.navy, fontWeight: 700, lineHeight: 1 }}>{price.v}</span>
-                  <span style={{ color: C.muted, fontSize: 14 }}>/month</span>
+              <div className="text-center">
+                <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>
+                  Agrax Complete
                 </div>
-                <div className="mt-1" style={{ color: C.muted, fontSize: 13 }}>{price.note}</div>
-                <ul className="mt-6 space-y-3">
-                  {c.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-[14px]" style={{ color: C.navy }}>
-                      <Check size={16} style={{ color: C.green, marginTop: 3, flexShrink: 0 }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/auth"
-                  className="mt-8 block rounded-lg py-3 text-center text-[14px] font-medium"
-                  style={c.ctaSolid
-                    ? { background: C.green, color: "#fff" }
-                    : { border: `1.5px solid ${C.navy}`, color: C.navy }}
-                >{c.ctaLabel}</Link>
-                {c.note && <div className="mt-3 text-center" style={{ color: C.muted, fontSize: 12 }}>{c.note}</div>}
+                <div className="mt-4 flex items-baseline justify-center gap-1">
+                  <span style={{ ...serif, fontSize: 72, color: C.navy, fontWeight: 700, lineHeight: 1 }}>$3</span>
+                  <span style={{ color: C.muted, fontSize: 16 }}>/ month / farm</span>
+                </div>
+                <div className="mt-2" style={{ color: C.muted, fontSize: 13 }}>
+                  Billed monthly · Cancel anytime · 30-day free trial
+                </div>
               </div>
-            </Reveal>
-          ))}
+
+              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+                {included.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-[14px]" style={{ color: C.navy }}>
+                    <Check size={16} style={{ color: C.green, marginTop: 3, flexShrink: 0 }} /> <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                to="/auth"
+                className="agrax-btn mt-10 block rounded-lg py-4 text-center text-[15px] font-semibold"
+                style={{ background: C.green, color: "#fff", boxShadow: "0 10px 30px rgba(46,155,63,0.28)" }}
+              >
+                Start 30-day free trial
+              </Link>
+              <div className="mt-3 text-center" style={{ color: C.muted, fontSize: 12 }}>
+                No credit card required · Set up your farm in 2 minutes
+              </div>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -1091,7 +1205,7 @@ function Footer() {
       <div className="mx-auto max-w-[1240px]">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <img src={agraxLogo.url} alt="Agrax" style={{ height: 36, filter: "brightness(0) invert(1)" }} />
+            <img src={agraxLogo.url} alt="Agrax" style={{ height: 64, width: "auto", background: "rgba(255,255,255,0.96)", padding: "8px 14px", borderRadius: 12 }} />
             <div className="mt-4" style={{ ...serif, fontStyle: "italic", fontSize: 18, color: C.goldLight }}>Farm Smarter.</div>
             <p className="mt-4 max-w-sm" style={{ color: "rgba(255,255,255,0.45)", fontSize: 14, lineHeight: 1.7 }}>
               Agrax is Africa's multi-enterprise Agritech cloud ERP. Livestock, crops, orchard, poultry, apiary,

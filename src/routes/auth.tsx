@@ -16,13 +16,31 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+const MODULE_OPTIONS = [
+  { id: "livestock", label: "Livestock" },
+  { id: "crops", label: "Crops & Acres" },
+  { id: "orchard", label: "Orchard & Nursery" },
+  { id: "poultry", label: "Poultry Lifecycle" },
+  { id: "apiary", label: "Apiary Ecosystem" },
+  { id: "feed", label: "Feed Inventory" },
+  { id: "assets", label: "Farm Assets" },
+  { id: "harvests", label: "Harvests" },
+  { id: "business", label: "Business (Sales, Finance, P&L)" },
+  { id: "team", label: "Team (Workers, Attendance, Payroll)" },
+  { id: "intelligence", label: "Intelligence (AI + Scan)" },
+  { id: "marketplace", label: "Agrax Marketplace" },
+];
+
 function AuthPage() {
   const navigate = useNavigate();
   const router = useRouter();
-  const [tab, setTab] = useState<"signin" | "signup">("signin");
+  const [tab, setTab] = useState<"signin" | "signup">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [farmName, setFarmName] = useState("");
+  const [teamSize, setTeamSize] = useState("1");
+  const [selectedModules, setSelectedModules] = useState<string[]>(["livestock", "crops"]);
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
 
@@ -32,6 +50,10 @@ function AuthPage() {
       else setChecking(false);
     });
   }, [navigate]);
+
+  function toggleModule(id: string) {
+    setSelectedModules((s) => s.includes(id) ? s.filter((m) => m !== id) : [...s, id]);
+  }
 
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
@@ -46,18 +68,25 @@ function AuthPage() {
 
   async function handleSignUp(e: React.FormEvent) {
     e.preventDefault();
+    if (!farmName.trim()) return toast.error("Please enter your farm name");
+    if (selectedModules.length === 0) return toast.error("Pick at least one module to enable");
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { full_name: fullName },
+        data: {
+          full_name: fullName,
+          farm_name: farmName,
+          team_size: teamSize,
+          modules: selectedModules,
+        },
       },
     });
     setLoading(false);
     if (error) return toast.error(error.message);
-    toast.success("Account created — check your inbox to confirm your email.");
+    toast.success("Farm created — check your inbox to confirm your email.");
     setTab("signin");
   }
 
@@ -145,8 +174,8 @@ function AuthPage() {
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
             <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="signup">Register your farm</TabsTrigger>
               <TabsTrigger value="signin">Sign in</TabsTrigger>
-              <TabsTrigger value="signup">Create account</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signin">
@@ -190,9 +219,65 @@ function AuthPage() {
             </TabsContent>
 
             <TabsContent value="signup">
-              <form className="mt-4 space-y-3" onSubmit={handleSignUp}>
+              <form className="mt-4 space-y-4" onSubmit={handleSignUp}>
+                <div className="rounded-md border border-border/60 bg-muted/30 p-3 text-[11px] text-muted-foreground">
+                  30 days free · $3/month after · Cancel anytime
+                </div>
+
                 <div className="space-y-1.5">
-                  <Label htmlFor="name">Full name</Label>
+                  <Label htmlFor="farm">Farm name</Label>
+                  <Input
+                    id="farm"
+                    type="text"
+                    required
+                    value={farmName}
+                    onChange={(e) => setFarmName(e.target.value)}
+                    placeholder="e.g. Sunrise Dairy Farm"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="team">Number of users on your farm</Label>
+                  <select
+                    id="team"
+                    value={teamSize}
+                    onChange={(e) => setTeamSize(e.target.value)}
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="1">Just me</option>
+                    <option value="2-5">2 – 5 people</option>
+                    <option value="6-10">6 – 10 people</option>
+                    <option value="11-25">11 – 25 people</option>
+                    <option value="25+">More than 25</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>Modules you want to use</Label>
+                  <p className="text-[11px] text-muted-foreground">Pick everything that applies. You can enable more later.</p>
+                  <div className="grid grid-cols-2 gap-1.5 pt-1">
+                    {MODULE_OPTIONS.map((m) => {
+                      const on = selectedModules.includes(m.id);
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => toggleModule(m.id)}
+                          className={`rounded-md border px-2.5 py-1.5 text-left text-[12px] transition ${
+                            on
+                              ? "border-primary bg-primary/10 text-primary font-medium"
+                              : "border-input bg-background text-foreground hover:bg-muted"
+                          }`}
+                        >
+                          {on ? "✓ " : ""}{m.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="name">Your full name</Label>
                   <Input
                     id="name"
                     type="text"
@@ -211,10 +296,11 @@ function AuthPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@farm.com"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="password2">Password</Label>
+                  <Label htmlFor="password2">Create a password</Label>
                   <Input
                     id="password2"
                     type="password"
@@ -226,11 +312,12 @@ function AuthPage() {
                     placeholder="At least 8 characters"
                   />
                 </div>
+
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create account"}
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create my farm"}
                 </Button>
                 <p className="text-[11px] text-muted-foreground">
-                  We'll set up a starter farm for you automatically.
+                  We'll set up your farm workspace and enable the modules you picked.
                 </p>
               </form>
             </TabsContent>
