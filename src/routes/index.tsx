@@ -786,6 +786,77 @@ function FinanceMock() {
   );
 }
 
+function BusinessMock() {
+  const rows = [
+    { l: "Dairy sales", v: "KES 184,500", c: C.green },
+    { l: "Crop sales", v: "KES 92,300", c: C.green },
+    { l: "Feed & inputs", v: "-KES 61,200", c: "#DC2626" },
+    { l: "Labour & payroll", v: "-KES 44,000", c: "#DC2626" },
+  ];
+  return (
+    <>
+      <MockHeader title="Business — Profit & Loss" badge="This month" />
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {[
+          { l: "Revenue", v: "276.8K", c: C.green },
+          { l: "Expenses", v: "105.2K", c: "#DC2626" },
+          { l: "Net profit", v: "171.6K", c: C.navy },
+        ].map((s) => (
+          <div key={s.l} style={{ background: C.cream, borderRadius: 10, padding: 10 }}>
+            <div style={{ color: C.muted, fontSize: 11 }}>{s.l}</div>
+            <div style={{ ...serif, fontSize: 18, color: s.c, fontWeight: 700 }}>{s.v}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 divide-y" style={{ borderColor: C.border }}>
+        {rows.map((r) => (
+          <div key={r.l} className="flex items-center justify-between py-2 text-[13px]">
+            <span style={{ color: C.navy }}>{r.l}</span>
+            <span style={{ color: r.c, fontWeight: 600 }}>{r.v}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function TeamMock() {
+  const staff = [
+    { n: "Wanjiru M.", r: "Herdsman", s: "Clocked in · 06:12", ok: true },
+    { n: "Otieno K.", r: "Field lead", s: "Clocked in · 06:34", ok: true },
+    { n: "Achieng P.", r: "Milk parlour", s: "Absent", ok: false },
+  ];
+  return (
+    <>
+      <MockHeader title="Team — Attendance" badge="Today" />
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {[
+          { l: "Workers", v: 14, c: C.navy },
+          { l: "Present", v: 12, c: C.green },
+          { l: "Payroll due", v: "KES 44K", c: C.gold },
+        ].map((s) => (
+          <div key={s.l} style={{ background: C.cream, borderRadius: 10, padding: 10 }}>
+            <div style={{ color: C.muted, fontSize: 11 }}>{s.l}</div>
+            <div style={{ ...serif, fontSize: 18, color: s.c, fontWeight: 700 }}>{s.v}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 divide-y" style={{ borderColor: C.border }}>
+        {staff.map((r) => (
+          <div key={r.n} className="flex items-center justify-between py-2 text-[13px]">
+            <div>
+              <div style={{ color: C.navy, fontWeight: 600 }}>{r.n}</div>
+              <div style={{ color: C.muted, fontSize: 11 }}>{r.r}</div>
+            </div>
+            <span style={{ color: r.ok ? C.green : "#DC2626", fontSize: 12 }}>{r.s}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+
 /* ────────────────────────────────────────────
    Testimonials
    ──────────────────────────────────────────── */
