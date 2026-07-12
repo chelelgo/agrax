@@ -165,7 +165,7 @@ function Nav() {
     >
       <div className="mx-auto flex h-full max-w-[1240px] items-center justify-between px-[5%]">
         <a href="#top" className="flex items-center gap-2" aria-label="Agrax home">
-          <img src={agraxLogo.url} alt="Agrax logo" style={{ height: 38, width: "auto" }} />
+          <img src={agraxLogo.url} alt="Agrax logo" style={{ height: 56, width: "auto" }} />
         </a>
         <div className="hidden items-center gap-8 lg:flex">
           {links.map((l) => (
@@ -1091,7 +1091,7 @@ function Footer() {
       <div className="mx-auto max-w-[1240px]">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <img src={agraxLogo.url} alt="Agrax" style={{ height: 36, filter: "brightness(0) invert(1)" }} />
+            <img src={agraxLogo.url} alt="Agrax" style={{ height: 64, width: "auto", background: "rgba(255,255,255,0.96)", padding: "8px 14px", borderRadius: 12 }} />
             <div className="mt-4" style={{ ...serif, fontStyle: "italic", fontSize: 18, color: C.goldLight }}>Farm Smarter.</div>
             <p className="mt-4 max-w-sm" style={{ color: "rgba(255,255,255,0.45)", fontSize: 14, lineHeight: 1.7 }}>
               Agrax is Africa's multi-enterprise Agritech cloud ERP. Livestock, crops, orchard, poultry, apiary,
