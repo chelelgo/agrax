@@ -154,7 +154,7 @@ function Nav() {
     <nav
       className="agrax-nav fixed inset-x-0 top-0 z-50"
       style={{
-        height: 68,
+        height: 84,
         background: "rgba(255,255,255,0.85)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
@@ -235,7 +235,7 @@ function Hero() {
       className="relative overflow-hidden"
       style={{
         minHeight: "100vh",
-        paddingTop: 68,
+        paddingTop: 84,
         background: `linear-gradient(135deg, #0F3D6E 0%, ${C.navy} 55%, #0B4D2E 100%)`,
       }}
     >
