@@ -969,7 +969,6 @@ function Pricing() {
 
               <Link
                 to="/auth"
-                search={{ mode: "signup" }}
                 className="agrax-btn mt-10 block rounded-lg py-4 text-center text-[15px] font-semibold"
                 style={{ background: C.green, color: "#fff", boxShadow: "0 10px 30px rgba(46,155,63,0.28)" }}
               >
