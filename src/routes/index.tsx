@@ -507,6 +507,7 @@ function ModuleWalk() {
         h2={<>Know every animal.<br />Miss nothing.</>}
         body="Track lifecycle events, milk production, health checks and breeding cycles down to the individual animal. Agrax flags anomalies before they cost you."
         features={[
+          "6 sub-modules: Animals · Groups · Health · Breeding · Production · Medication",
           "Daily milking logs with fat %, protein %, and SCC alerts",
           "One-click quarantine toggle — flags milk as market-unsafe",
           "Automated calving alerts and breeding cycle tracking",
@@ -519,6 +520,7 @@ function ModuleWalk() {
         h2={<>From seed to sale.<br />Every plot tracked.</>}
         body="Manage every field with GPS-linked plot registries. Snap a photo of a suspicious leaf and Agrax's AI returns a diagnosis and treatment plan in seconds."
         features={[
+          "3 sub-modules: Fields & Plots · Crop Lifecycle · Disease & Treatment",
           "Plot registry with GPS and cost-per-acre tracking",
           "5-stage crop lifecycle: Seedling → Harvest",
           "AI disease scan: photograph a leaf, get a diagnosis",
@@ -526,7 +528,33 @@ function ModuleWalk() {
         ]}
         mock={<CropsMock />}
       />
+      <FarmSubModules />
       <WalkRow bg={C.white} number="03" reverse={false}
+        badge={{ label: "Business", emoji: "💼", tone: "navy" }}
+        h2={<>Run the business<br />side of your farm.</>}
+        body="Every sale, every expense, every shilling accounted for. Agrax turns your farm operations into clean, exportable financials — ready for tax, investors or credit."
+        features={[
+          "Sales & Dispatch — invoices, deliveries, buyer records",
+          "Revenue — every income stream tagged to a module",
+          "Expenses — feed, inputs, labour, veterinary, fuel",
+          "Profit & Loss — live P&L per enterprise (dairy / crops / poultry)",
+          "Financial reports — export-ready in one click",
+        ]}
+        mock={<BusinessMock />}
+      />
+      <WalkRow bg={C.cream} number="04" reverse
+        badge={{ label: "Team", emoji: "👥", tone: "green" }}
+        h2={<>Your workers.<br />Managed properly.</>}
+        body="Register every worker, track attendance in the field, and run payroll with a single click. No more paper registers, no more payday guesswork."
+        features={[
+          "Workers — full staff registry with roles & documents",
+          "Attendance — daily clock-in with photo & GPS proof",
+          "Payroll — automated wages from attendance records",
+          "Role-based access — each worker sees only their tasks",
+        ]}
+        mock={<TeamMock />}
+      />
+      <WalkRow bg={C.white} number="05" reverse={false}
         badge={{ label: "Intelligence", emoji: "🧠", tone: "gold" }}
         h2={<>Your farm's<br />AI co-pilot.</>}
         body="Ask Agrax anything about your farm. It reads your own production data, flags silent problems, and tells you when to sell for the best price."
@@ -538,7 +566,7 @@ function ModuleWalk() {
         ]}
         mock={<AiMock />}
       />
-      <WalkRow bg={C.cream} number="04" reverse
+      <WalkRow bg={C.cream} number="06" reverse
         badge={{ label: "Agri-Finance", emoji: "💳", tone: "navy" }}
         h2={<>Your farm record<br />is your credit score.</>}
         body="Every log you make quietly builds a verified financial profile. Apply for loans, insurance and inputs directly — no branch visits, no paperwork."
@@ -551,6 +579,47 @@ function ModuleWalk() {
         mock={<FinanceMock />}
       />
     </section>
+  );
+}
+
+function FarmSubModules() {
+  const subs = [
+    { emoji: "🌳", name: "Orchard & Nursery", body: "Fruit trees, seedlings, propagation cycles." },
+    { emoji: "🐓", name: "Poultry Lifecycle", body: "Chicks → layers/broilers, feed conversion, mortality." },
+    { emoji: "🐝", name: "Apiary Ecosystem", body: "Hives, colonies, honey yield, queen tracking." },
+    { emoji: "🌾", name: "Feed Inventory", body: "Silage, concentrates, mineral stock and consumption." },
+    { emoji: "🚜", name: "Farm Assets", body: "Machinery, buildings, irrigation, depreciation." },
+    { emoji: "🧺", name: "Harvests", body: "Every harvest logged, weighed and costed." },
+  ];
+  return (
+    <div style={{ background: C.white, padding: "72px 5%" }}>
+      <div className="mx-auto max-w-[1240px]">
+        <div className="text-center">
+          <Eyebrow icon={<Sparkles size={14} />} label="Also inside the Farm module" />
+          <h2 className="mt-3 mx-auto max-w-3xl" style={{ ...serif, fontSize: "clamp(24px,3.2vw,36px)", lineHeight: 1.15, color: C.navy }}>
+            Six more enterprises. One farm.
+          </h2>
+          <p className="mt-3 mx-auto max-w-xl" style={{ color: C.muted, fontSize: 15, lineHeight: 1.7 }}>
+            Whatever your farm produces, Agrax has a home for it — with its own logs, KPIs and reports.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {subs.map((s, i) => (
+            <Reveal key={s.name} delay={(i % 3) * 0.08}>
+              <div className="agrax-feat-card h-full" style={{
+                background: "#fff", border: `1px solid ${C.border}`, borderRadius: 14, padding: 22,
+              }}>
+                <div className="flex items-center gap-3">
+                  <span className="grid place-items-center" style={{ width: 44, height: 44, borderRadius: 10, background: C.greenPale, fontSize: 22 }}>{s.emoji}</span>
+                  <div style={{ color: C.navy, fontWeight: 700, fontSize: 15 }}>{s.name}</div>
+                </div>
+                <p className="mt-3" style={{ color: C.muted, fontSize: 13.5, lineHeight: 1.6 }}>{s.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
