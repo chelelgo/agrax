@@ -16,13 +16,31 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+const MODULE_OPTIONS = [
+  { id: "livestock", label: "Livestock" },
+  { id: "crops", label: "Crops & Acres" },
+  { id: "orchard", label: "Orchard & Nursery" },
+  { id: "poultry", label: "Poultry Lifecycle" },
+  { id: "apiary", label: "Apiary Ecosystem" },
+  { id: "feed", label: "Feed Inventory" },
+  { id: "assets", label: "Farm Assets" },
+  { id: "harvests", label: "Harvests" },
+  { id: "business", label: "Business (Sales, Finance, P&L)" },
+  { id: "team", label: "Team (Workers, Attendance, Payroll)" },
+  { id: "intelligence", label: "Intelligence (AI + Scan)" },
+  { id: "marketplace", label: "Agrax Marketplace" },
+];
+
 function AuthPage() {
   const navigate = useNavigate();
   const router = useRouter();
-  const [tab, setTab] = useState<"signin" | "signup">("signin");
+  const [tab, setTab] = useState<"signin" | "signup">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [farmName, setFarmName] = useState("");
+  const [teamSize, setTeamSize] = useState("1");
+  const [selectedModules, setSelectedModules] = useState<string[]>(["livestock", "crops"]);
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
 
@@ -32,6 +50,10 @@ function AuthPage() {
       else setChecking(false);
     });
   }, [navigate]);
+
+  function toggleModule(id: string) {
+    setSelectedModules((s) => s.includes(id) ? s.filter((m) => m !== id) : [...s, id]);
+  }
 
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
@@ -46,18 +68,25 @@ function AuthPage() {
 
   async function handleSignUp(e: React.FormEvent) {
     e.preventDefault();
+    if (!farmName.trim()) return toast.error("Please enter your farm name");
+    if (selectedModules.length === 0) return toast.error("Pick at least one module to enable");
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { full_name: fullName },
+        data: {
+          full_name: fullName,
+          farm_name: farmName,
+          team_size: teamSize,
+          modules: selectedModules,
+        },
       },
     });
     setLoading(false);
     if (error) return toast.error(error.message);
-    toast.success("Account created — check your inbox to confirm your email.");
+    toast.success("Farm created — check your inbox to confirm your email.");
     setTab("signin");
   }
 
