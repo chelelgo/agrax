@@ -24,22 +24,24 @@ export const Route = createFileRoute("/")({
    Brand tokens (kept local to this page)
    ──────────────────────────────────────────── */
 const C = {
-  navy: "#0B2D4E",
-  green: "#2E9B3F",
-  gold: "#C8861A",
-  goldLight: "#F5C96B",
-  cream: "#F9F6F0",
-  sand: "#EDE8DF",
+  navy: "#17314F",
+  green: "#2E9E52",
+  gold: "#C8891F",
+  goldLight: "#E0A94B",
+  cream: "#F9F7F2",
+  sand: "#EFEBE1",
   white: "#FFFFFF",
-  muted: "#6B7280",
-  border: "#E5E7EB",
-  greenPale: "#E8F5EB",
-  goldPale: "#FDF3DC",
-  navyTint: "rgba(11,45,78,0.08)",
-  soil: "#1A0A00",
+  muted: "#6B7686",
+  border: "#E4E0D6",
+  greenPale: "#EAF4EC",
+  goldPale: "#FAF3E4",
+  navyTint: "rgba(23,49,79,0.06)",
+  soil: "#17314F",
 };
 
-const serif = { fontFamily: '"Playfair Display", ui-serif, Georgia, serif' };
+/* Reference type system: Sora (display), Inter (body), Caveat (script accent) */
+const serif = { fontFamily: '"Sora", ui-sans-serif, system-ui, sans-serif', fontWeight: 800, letterSpacing: "-0.035em" } as React.CSSProperties;
+const script = { fontFamily: '"Caveat", ui-serif, cursive', fontWeight: 600 } as React.CSSProperties;
 const sans = { fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif' };
 
 /* ────────────────────────────────────────────
