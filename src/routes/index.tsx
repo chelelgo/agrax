@@ -82,7 +82,7 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
    ──────────────────────────────────────────── */
 function Landing() {
   return (
-    <div style={{ ...sans, color: C.navy, background: C.white }}>
+    <div style={{ ...sans, color: C.navy, background: C.cream }}>
       <PageStyles />
       <Nav />
       <Hero />
