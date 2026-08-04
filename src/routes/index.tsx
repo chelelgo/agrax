@@ -24,22 +24,24 @@ export const Route = createFileRoute("/")({
    Brand tokens (kept local to this page)
    ──────────────────────────────────────────── */
 const C = {
-  navy: "#0B2D4E",
-  green: "#2E9B3F",
-  gold: "#C8861A",
-  goldLight: "#F5C96B",
-  cream: "#F9F6F0",
-  sand: "#EDE8DF",
+  navy: "#17314F",
+  green: "#2E9E52",
+  gold: "#C8891F",
+  goldLight: "#E0A94B",
+  cream: "#F9F7F2",
+  sand: "#EFEBE1",
   white: "#FFFFFF",
-  muted: "#6B7280",
-  border: "#E5E7EB",
-  greenPale: "#E8F5EB",
-  goldPale: "#FDF3DC",
-  navyTint: "rgba(11,45,78,0.08)",
-  soil: "#1A0A00",
+  muted: "#6B7686",
+  border: "#E4E0D6",
+  greenPale: "#EAF4EC",
+  goldPale: "#FAF3E4",
+  navyTint: "rgba(23,49,79,0.06)",
+  soil: "#17314F",
 };
 
-const serif = { fontFamily: '"Playfair Display", ui-serif, Georgia, serif' };
+/* Reference type system: Sora (display), Inter (body), Caveat (script accent) */
+const serif = { fontFamily: '"Sora", ui-sans-serif, system-ui, sans-serif', fontWeight: 800, letterSpacing: "-0.035em" } as React.CSSProperties;
+const script = { fontFamily: '"Caveat", ui-serif, cursive', fontWeight: 600 } as React.CSSProperties;
 const sans = { fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif' };
 
 /* ────────────────────────────────────────────
@@ -80,7 +82,7 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
    ──────────────────────────────────────────── */
 function Landing() {
   return (
-    <div style={{ ...sans, color: C.navy, background: C.white }}>
+    <div style={{ ...sans, color: C.navy, background: C.cream }}>
       <PageStyles />
       <Nav />
       <Hero />
@@ -145,7 +147,7 @@ function Nav() {
   const linkCls = "text-[14px] transition-opacity";
   const links = [
     { href: "#features", label: "Features" },
-    { href: "#modules", label: "Modules" },
+    { href: "/modules", label: "Platform" },
     { href: "#pricing", label: "Pricing" },
     { href: "#marketplace", label: "Marketplace" },
     { href: "#contact", label: "Contact" },
@@ -155,7 +157,7 @@ function Nav() {
       className="agrax-nav fixed inset-x-0 top-0 z-50"
       style={{
         height: 84,
-        background: "rgba(255,255,255,0.85)",
+        background: "rgba(249,247,242,0.88)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
         borderBottom: `1px solid ${C.border}`,
@@ -178,13 +180,13 @@ function Nav() {
         <div className="hidden items-center gap-3 lg:flex">
           <Link
             to="/auth"
-            className="agrax-btn rounded-lg px-4 py-2 text-[14px] font-medium"
-            style={{ border: `1.5px solid ${C.navy}`, color: C.navy }}
+            className="agrax-btn rounded-full px-5 py-2.5 text-[14px] font-medium"
+            style={{ border: `1px solid ${C.border}`, color: C.navy, background: C.white }}
           >Log in</Link>
           <Link
             to="/auth"
-            className="agrax-btn rounded-lg px-4 py-2 text-[14px] font-medium"
-            style={{ background: C.green, color: "#fff" }}
+            className="agrax-btn rounded-full px-5 py-2.5 text-[14px] font-medium"
+            style={{ background: C.navy, color: "#fff" }}
           >Start free trial</Link>
         </div>
         <button
@@ -233,52 +235,47 @@ function Hero() {
     <section
       id="top"
       className="relative overflow-hidden"
-      style={{
-        minHeight: "100vh",
-        paddingTop: 84,
-        background: `linear-gradient(135deg, #0F3D6E 0%, ${C.navy} 55%, #0B4D2E 100%)`,
-      }}
+      style={{ paddingTop: 84, background: C.cream }}
     >
-      <div className="agrax-grain absolute inset-0 pointer-events-none" aria-hidden />
-      <div className="relative mx-auto grid max-w-[1240px] items-center gap-16 px-[5%] py-16 md:py-24 lg:grid-cols-2">
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-[5%] py-16 md:py-24 lg:grid-cols-[1.05fr_0.95fr]">
         {/* LEFT */}
         <div>
           <span
-            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px]"
-            style={{ border: `1px solid ${C.gold}`, color: C.gold }}
+            className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium"
+            style={{ border: `1px solid ${C.border}`, background: C.white, color: C.navy }}
           >
-            <Leaf size={14} /> Africa's most complete farm operating system
+            <Leaf size={13} style={{ color: C.green }} /> Africa's most complete farm operating system
           </span>
-          <h1 className="mt-6 text-white" style={{ ...serif, fontSize: "clamp(40px,5vw,68px)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>
-            The farm of<br />the future<br />starts <span style={{ color: C.goldLight }}>today.</span>
+          <h1 className="mt-7" style={{ ...serif, color: C.navy, fontSize: "clamp(40px,5.2vw,72px)", lineHeight: 1.02 }}>
+            The farm of<br />the future<br />starts <span style={{ color: C.green }}>today.</span>
           </h1>
-          <p className="mt-4" style={{ ...serif, fontStyle: "italic", fontSize: 20, color: "rgba(255,255,255,0.6)" }}>
+          <p className="mt-3" style={{ ...script, fontSize: 30, color: C.green, lineHeight: 1 }}>
             Farm Smarter.
           </p>
-          <p className="mt-6 max-w-[480px]" style={{ color: "rgba(255,255,255,0.75)", fontSize: 16, lineHeight: 1.7 }}>
+          <p className="mt-6 max-w-[500px]" style={{ color: C.muted, fontSize: 16.5, lineHeight: 1.75 }}>
             Agrax brings together every enterprise on your farm — livestock, crops, orchard, poultry, apiary,
             finances, and team — into one intelligent platform built for the realities of African commercial
             agriculture.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
               to="/auth"
               className="agrax-btn inline-flex items-center gap-2 font-medium"
-              style={{ background: C.gold, color: "#fff", padding: "16px 32px", fontSize: 17, borderRadius: 12, boxShadow: "0 10px 30px rgba(200,134,26,0.25)" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "#B5740F"; e.currentTarget.style.transform = "translateY(-1px)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = C.gold; e.currentTarget.style.transform = "translateY(0)"; }}
+              style={{ background: C.navy, color: "#fff", padding: "15px 30px", fontSize: 16, borderRadius: 999 }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "#0F2238"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = C.navy; }}
             >
-              <Rocket size={18} /> Start 30-day free trial
+              <Rocket size={17} /> Start 30-day free trial
             </Link>
             <a
               href="#modules"
               className="agrax-btn inline-flex items-center gap-2 font-medium"
-              style={{ border: "1px solid rgba(255,255,255,0.4)", color: "#fff", padding: "16px 32px", fontSize: 17, borderRadius: 12 }}
+              style={{ border: `1px solid ${C.navy}`, color: C.navy, padding: "15px 30px", fontSize: 16, borderRadius: 999, background: "transparent" }}
             >
               See how it works <ChevronRight size={16} />
             </a>
           </div>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2" style={{ color: "rgba(255,255,255,0.5)", fontSize: 13 }}>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2" style={{ color: C.muted, fontSize: 13 }}>
             {["No credit card needed", "30 days free", "Cancel anytime"].map((t) => (
               <span key={t} className="inline-flex items-center gap-2">
                 <Check size={14} style={{ color: C.green }} /> {t}
@@ -292,41 +289,39 @@ function Hero() {
           <div
             className="agrax-float"
             style={{
-              background: "rgba(255,255,255,0.07)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
-              border: "1px solid rgba(255,255,255,0.12)",
-              borderRadius: 20,
-              padding: 28,
-              boxShadow: "0 30px 80px rgba(0,0,0,0.35)",
+              background: C.white,
+              border: `1px solid ${C.border}`,
+              borderRadius: 18,
+              padding: 26,
+              boxShadow: "0 24px 60px rgba(23,49,79,0.10)",
             }}
           >
-            <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, letterSpacing: 1 }}>
+            <div style={{ color: C.muted, fontSize: 10.5, letterSpacing: 1.4, fontWeight: 600 }}>
               SUNRISE FARM · LIVE DASHBOARD
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
               {[
-                { v: "348 L", c: "#6EDB7A", l: "Milk today" },
-                { v: "KES 184K", c: C.goldLight, l: "Revenue this month" },
-                { v: "142", c: "#fff", l: "Animals registered" },
-                { v: "6", c: "#6EDB7A", l: "Active crop plots" },
+                { v: "348 L", c: C.green, l: "Milk today" },
+                { v: "KES 184K", c: C.gold, l: "Revenue this month" },
+                { v: "142", c: C.navy, l: "Animals registered" },
+                { v: "6", c: C.green, l: "Active crop plots" },
               ].map((s) => (
-                <div key={s.l} style={{ background: "rgba(255,255,255,0.06)", borderRadius: 12, padding: 16 }}>
-                  <div style={{ ...serif, fontSize: 28, color: s.c, lineHeight: 1 }}>{s.v}</div>
-                  <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 12, marginTop: 6 }}>{s.l}</div>
+                <div key={s.l} style={{ background: C.cream, border: `1px solid ${C.border}`, borderRadius: 12, padding: 16 }}>
+                  <div style={{ ...serif, fontSize: 26, color: s.c, lineHeight: 1 }}>{s.v}</div>
+                  <div style={{ color: C.muted, fontSize: 12, marginTop: 6 }}>{s.l}</div>
                 </div>
               ))}
             </div>
             <div className="mt-4 space-y-2">
               <div className="flex items-start gap-2" style={{
-                background: "rgba(200,134,26,0.15)", border: "1px solid rgba(200,134,26,0.3)",
-                borderRadius: 10, padding: "12px 14px", color: C.goldLight, fontSize: 13
+                background: C.goldPale, border: `1px solid rgba(200,137,31,0.28)`,
+                borderRadius: 10, padding: "12px 14px", color: "#8A5C11", fontSize: 13
               }}>
                 <AlertTriangle size={16} /> <span>Cow #A-14: SCC above threshold — vet check needed</span>
               </div>
               <div className="flex items-start gap-2" style={{
-                background: "rgba(46,155,63,0.12)", border: "1px solid rgba(46,155,63,0.25)",
-                borderRadius: 10, padding: "12px 14px", color: "#8fe89a", fontSize: 13
+                background: C.greenPale, border: `1px solid rgba(46,158,82,0.25)`,
+                borderRadius: 10, padding: "12px 14px", color: "#1D6B39", fontSize: 13
               }}>
                 <TrendingUp size={16} /> <span>Revenue up 22% vs last month</span>
               </div>
@@ -338,60 +333,44 @@ function Hero() {
               ].map((c) => (
                 <span key={c.l} style={{
                   fontSize: 11, padding: "4px 10px", borderRadius: 20,
-                  background: c.g ? "rgba(46,155,63,0.2)" : "rgba(255,255,255,0.08)",
-                  color: c.g ? "#a7e4b0" : "rgba(255,255,255,0.8)",
-                  border: `1px solid ${c.g ? "rgba(46,155,63,0.3)" : "rgba(255,255,255,0.12)"}`,
+                  background: c.g ? C.greenPale : C.cream,
+                  color: c.g ? "#1D6B39" : C.muted,
+                  border: `1px solid ${c.g ? "rgba(46,158,82,0.25)" : C.border}`,
                 }}>{c.l}</span>
               ))}
             </div>
           </div>
         </div>
       </div>
-
-      {/* Field horizon */}
-      <svg viewBox="0 0 1440 220" className="absolute bottom-0 left-0 w-full" preserveAspectRatio="none" aria-hidden style={{ height: 180 }}>
-        <path d="M0,140 C240,80 480,180 720,120 C960,60 1200,180 1440,110 L1440,220 L0,220 Z" fill="rgba(46,155,63,0.08)" />
-        <path d="M0,170 C240,120 480,200 720,150 C960,100 1200,200 1440,150 L1440,220 L0,220 Z" fill="rgba(46,155,63,0.10)" />
-        <path d="M0,195 C240,170 480,210 720,180 C960,160 1200,210 1440,185 L1440,220 L0,220 Z" fill="rgba(46,155,63,0.15)" />
-        {/* wheat stalks */}
-        {[40, 90, 1360, 1400].map((x, i) => (
-          <g key={i} transform={`translate(${x} 130)`} fill="rgba(200,134,26,0.30)">
-            <rect x="-1" y="0" width="2" height="70" />
-            <ellipse cx="-4" cy="6" rx="3" ry="7" />
-            <ellipse cx="4" cy="6" rx="3" ry="7" />
-            <ellipse cx="-5" cy="18" rx="3" ry="7" />
-            <ellipse cx="5" cy="18" rx="3" ry="7" />
-          </g>
-        ))}
-      </svg>
     </section>
   );
 }
 
 /* ────────────────────────────────────────────
-   Dividers
+   Dividers — hairline rules (reference style)
    ──────────────────────────────────────────── */
-function Wave({ from, to, flip = false }: { from: string; to: string; flip?: boolean }) {
+function Rule({ bg }: { bg: string }) {
   return (
-    <div style={{ background: from, overflow: "hidden", lineHeight: 0 }}>
-      <svg viewBox="0 0 1440 80" preserveAspectRatio="none" style={{ display: "block", width: "100%", height: 80, transform: flip ? "scaleY(-1)" : undefined }}>
-        <path d="M0,40 C240,80 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z" fill={to} />
-      </svg>
+    <div style={{ background: bg }}>
+      <div className="mx-auto max-w-[1240px] px-[5%]">
+        <div style={{ height: 1, background: C.border }} />
+      </div>
     </div>
   );
 }
-const DividerHeroToFeatures = () => <Wave from={C.navy} to={C.white} />;
-const DividerFeaturesToHow = () => <Wave from={C.white} to={C.cream} />;
-const DividerHowToWalk = () => <Wave from={C.cream} to={C.white} />;
-const DividerWalkToTestimonials = () => <Wave from={C.cream} to={C.navy} />;
-const DividerTestimonialsToPricing = () => <Wave from={C.navy} to={C.cream} />;
+const DividerHeroToFeatures = () => <Rule bg={C.cream} />;
+const DividerFeaturesToHow = () => <Rule bg={C.white} />;
+const DividerHowToWalk = () => <Rule bg={C.cream} />;
+const DividerWalkToTestimonials = () => <Rule bg={C.cream} />;
+const DividerTestimonialsToPricing = () => <Rule bg={C.cream} />;
 
 /* ────────────────────────────────────────────
    Section header helper
    ──────────────────────────────────────────── */
 function Eyebrow({ icon, label, color = C.green }: { icon: React.ReactNode; label: string; color?: string }) {
   return (
-    <div className="inline-flex items-center gap-2" style={{ color, fontSize: 13, fontWeight: 600 }}>
+    <div className="inline-flex items-center gap-2" style={{ color, fontSize: 11.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" }}>
+      <span style={{ width: 22, height: 1, background: color, display: "inline-block" }} aria-hidden />
       {icon} <span>{label}</span>
     </div>
   );
@@ -870,21 +849,21 @@ function Testimonials() {
       quote: "We manage a cooperative of 12 farms. Agrax lets us see all twelve locations from one dashboard and generate consolidated investor reports in minutes." },
   ];
   return (
-    <section style={{ background: C.navy, padding: "96px 5%" }}>
+    <section style={{ background: C.cream, padding: "96px 5%" }}>
       <div className="mx-auto max-w-[1240px]">
         <div className="text-center">
-          <Eyebrow icon={<MessageCircle size={14} />} label="What farmers say" color={C.gold} />
-          <h2 className="mt-3 text-white" style={{ ...serif, fontSize: "clamp(28px,4vw,44px)" }}>Real farms. Real results.</h2>
+          <div className="inline-flex justify-center"><Eyebrow icon={<MessageCircle size={13} />} label="What farmers say" /></div>
+          <h2 className="mt-3" style={{ ...serif, color: C.navy, fontSize: "clamp(28px,4vw,48px)" }}>Real farms. Real results.</h2>
         </div>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {cards.map((t, i) => (
             <Reveal key={t.init} delay={i * 0.1}>
               <div style={{
-                background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.10)",
-                borderRadius: 16, padding: 30,
+                background: C.white, border: `1px solid ${C.border}`,
+                borderRadius: 16, padding: 30, height: "100%",
               }}>
-                <div style={{ color: C.goldLight, letterSpacing: 2, fontSize: 14 }}>★★★★★</div>
-                <p className="mt-4" style={{ ...serif, fontStyle: "italic", fontSize: 15, color: "rgba(255,255,255,0.8)", lineHeight: 1.7 }}>
+                <div style={{ color: C.gold, letterSpacing: 2, fontSize: 14 }}>★★★★★</div>
+                <p className="mt-4" style={{ fontSize: 15, color: C.navy, lineHeight: 1.75 }}>
                   “{t.quote}”
                 </p>
                 <div className="mt-6 flex items-center gap-3">
@@ -892,10 +871,11 @@ function Testimonials() {
                     width: 42, height: 42, borderRadius: 999, background: t.color, color: "#fff", fontWeight: 700, fontSize: 14,
                   }}>{t.init}</div>
                   <div>
-                    <div style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}>{t.name}</div>
-                    <div style={{ color: "rgba(255,255,255,0.55)", fontSize: 12 }}>{t.role}</div>
+                    <div style={{ color: C.navy, fontSize: 14, fontWeight: 600 }}>{t.name}</div>
+                    <div style={{ color: C.muted, fontSize: 12 }}>{t.role}</div>
                   </div>
                 </div>
+
               </div>
             </Reveal>
           ))}
@@ -969,8 +949,8 @@ function Pricing() {
 
               <Link
                 to="/auth"
-                className="agrax-btn mt-10 block rounded-lg py-4 text-center text-[15px] font-semibold"
-                style={{ background: C.green, color: "#fff", boxShadow: "0 10px 30px rgba(46,155,63,0.28)" }}
+                className="agrax-btn mt-10 block rounded-full py-4 text-center text-[15px] font-semibold"
+                style={{ background: C.navy, color: "#fff" }}
               >
                 Start 30-day free trial
               </Link>
@@ -1020,8 +1000,8 @@ function Marketplace() {
               attached to each product — you know exactly what you're buying, and where it came from. No middlemen.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#modules" className="rounded-lg px-5 py-3 text-[14px] font-medium" style={{ background: C.green, color: "#fff" }}>Browse marketplace</a>
-              <Link to="/auth" className="rounded-lg px-5 py-3 text-[14px] font-medium" style={{ border: `1.5px solid ${C.navy}`, color: C.navy }}>List your produce</Link>
+              <a href="#modules" className="rounded-full px-5 py-3 text-[14px] font-medium" style={{ background: C.navy, color: "#fff" }}>Browse marketplace</a>
+              <Link to="/auth" className="rounded-full px-5 py-3 text-[14px] font-medium" style={{ border: `1px solid ${C.border}`, color: C.navy, background: C.white }}>List your produce</Link>
             </div>
           </div>
           <div className="space-y-4">
@@ -1068,28 +1048,28 @@ function Marketplace() {
    ──────────────────────────────────────────── */
 function CtaBand() {
   return (
-    <section style={{
-      background: `linear-gradient(135deg, ${C.green} 0%, ${C.navy} 100%)`, padding: "80px 5%",
-    }}>
+    <section style={{ background: C.navy, padding: "96px 5%" }}>
       <div className="mx-auto max-w-3xl text-center text-white">
-        <h2 style={{ ...serif, fontSize: "clamp(28px,4vw,44px)", lineHeight: 1.15 }}>Ready to farm smarter?</h2>
-        <p className="mt-3" style={{ ...serif, fontStyle: "italic", fontSize: 18, color: "rgba(255,255,255,0.85)" }}>
+        <h2 style={{ ...serif, fontSize: "clamp(28px,4vw,48px)", lineHeight: 1.05, color: "#fff" }}>Ready to farm smarter?</h2>
+        <p className="mt-4" style={{ fontSize: 16.5, color: "rgba(255,255,255,0.72)", lineHeight: 1.75 }}>
           Join thousands of farms across Kenya already using Agrax.
         </p>
+        <p className="mt-3" style={{ ...script, fontSize: 28, color: C.goldLight }}>Farm Smarter.</p>
         <Link
           to="/auth"
-          className="mt-8 inline-flex items-center gap-2 font-semibold"
-          style={{ background: C.gold, color: "#fff", padding: "16px 34px", fontSize: 17, borderRadius: 12, boxShadow: "0 10px 30px rgba(0,0,0,0.2)" }}
+          className="mt-8 inline-flex items-center gap-2 font-medium"
+          style={{ background: C.green, color: "#fff", padding: "15px 32px", fontSize: 16, borderRadius: 999 }}
         >
-          <Rocket size={18} /> Start your 30-day free trial
+          <Rocket size={17} /> Start your 30-day free trial
         </Link>
-        <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2" style={{ color: "rgba(255,255,255,0.7)", fontSize: 13 }}>
+        <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2" style={{ color: "rgba(255,255,255,0.6)", fontSize: 13 }}>
           {["No credit card", "Full access", "Cancel anytime"].map((t) => (
             <span key={t} className="inline-flex items-center gap-2">
               <Check size={14} style={{ color: C.goldLight }} /> {t}
             </span>
           ))}
         </div>
+
       </div>
     </section>
   );
@@ -1206,7 +1186,7 @@ function Footer() {
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <img src={agraxLogo.url} alt="Agrax" style={{ height: 64, width: "auto", background: "rgba(255,255,255,0.96)", padding: "8px 14px", borderRadius: 12 }} />
-            <div className="mt-4" style={{ ...serif, fontStyle: "italic", fontSize: 18, color: C.goldLight }}>Farm Smarter.</div>
+            <div className="mt-4" style={{ ...script, fontSize: 28, color: C.goldLight }}>Farm Smarter.</div>
             <p className="mt-4 max-w-sm" style={{ color: "rgba(255,255,255,0.45)", fontSize: 14, lineHeight: 1.7 }}>
               Agrax is Africa's multi-enterprise Agritech cloud ERP. Livestock, crops, orchard, poultry, apiary,
               finances and team — one intelligent platform for the modern farm.
