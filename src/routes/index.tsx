@@ -1048,28 +1048,28 @@ function Marketplace() {
    ──────────────────────────────────────────── */
 function CtaBand() {
   return (
-    <section style={{
-      background: `linear-gradient(135deg, ${C.green} 0%, ${C.navy} 100%)`, padding: "80px 5%",
-    }}>
+    <section style={{ background: C.navy, padding: "96px 5%" }}>
       <div className="mx-auto max-w-3xl text-center text-white">
-        <h2 style={{ ...serif, fontSize: "clamp(28px,4vw,44px)", lineHeight: 1.15 }}>Ready to farm smarter?</h2>
-        <p className="mt-3" style={{ ...serif, fontStyle: "italic", fontSize: 18, color: "rgba(255,255,255,0.85)" }}>
+        <h2 style={{ ...serif, fontSize: "clamp(28px,4vw,48px)", lineHeight: 1.05, color: "#fff" }}>Ready to farm smarter?</h2>
+        <p className="mt-4" style={{ fontSize: 16.5, color: "rgba(255,255,255,0.72)", lineHeight: 1.75 }}>
           Join thousands of farms across Kenya already using Agrax.
         </p>
+        <p className="mt-3" style={{ ...script, fontSize: 28, color: C.goldLight }}>Farm Smarter.</p>
         <Link
           to="/auth"
-          className="mt-8 inline-flex items-center gap-2 font-semibold"
-          style={{ background: C.gold, color: "#fff", padding: "16px 34px", fontSize: 17, borderRadius: 12, boxShadow: "0 10px 30px rgba(0,0,0,0.2)" }}
+          className="mt-8 inline-flex items-center gap-2 font-medium"
+          style={{ background: C.green, color: "#fff", padding: "15px 32px", fontSize: 16, borderRadius: 999 }}
         >
-          <Rocket size={18} /> Start your 30-day free trial
+          <Rocket size={17} /> Start your 30-day free trial
         </Link>
-        <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2" style={{ color: "rgba(255,255,255,0.7)", fontSize: 13 }}>
+        <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2" style={{ color: "rgba(255,255,255,0.6)", fontSize: 13 }}>
           {["No credit card", "Full access", "Cancel anytime"].map((t) => (
             <span key={t} className="inline-flex items-center gap-2">
               <Check size={14} style={{ color: C.goldLight }} /> {t}
             </span>
           ))}
         </div>
+
       </div>
     </section>
   );
