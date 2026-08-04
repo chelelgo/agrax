@@ -147,7 +147,7 @@ function Nav() {
   const linkCls = "text-[14px] transition-opacity";
   const links = [
     { href: "#features", label: "Features" },
-    { href: "#modules", label: "Modules" },
+    { href: "/modules", label: "Platform" },
     { href: "#pricing", label: "Pricing" },
     { href: "#marketplace", label: "Marketplace" },
     { href: "#contact", label: "Contact" },
@@ -157,7 +157,7 @@ function Nav() {
       className="agrax-nav fixed inset-x-0 top-0 z-50"
       style={{
         height: 84,
-        background: "rgba(255,255,255,0.85)",
+        background: "rgba(249,247,242,0.88)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
         borderBottom: `1px solid ${C.border}`,
@@ -180,13 +180,13 @@ function Nav() {
         <div className="hidden items-center gap-3 lg:flex">
           <Link
             to="/auth"
-            className="agrax-btn rounded-lg px-4 py-2 text-[14px] font-medium"
-            style={{ border: `1.5px solid ${C.navy}`, color: C.navy }}
+            className="agrax-btn rounded-full px-5 py-2.5 text-[14px] font-medium"
+            style={{ border: `1px solid ${C.border}`, color: C.navy, background: C.white }}
           >Log in</Link>
           <Link
             to="/auth"
-            className="agrax-btn rounded-lg px-4 py-2 text-[14px] font-medium"
-            style={{ background: C.green, color: "#fff" }}
+            className="agrax-btn rounded-full px-5 py-2.5 text-[14px] font-medium"
+            style={{ background: C.navy, color: "#fff" }}
           >Start free trial</Link>
         </div>
         <button
@@ -949,8 +949,8 @@ function Pricing() {
 
               <Link
                 to="/auth"
-                className="agrax-btn mt-10 block rounded-lg py-4 text-center text-[15px] font-semibold"
-                style={{ background: C.green, color: "#fff", boxShadow: "0 10px 30px rgba(46,155,63,0.28)" }}
+                className="agrax-btn mt-10 block rounded-full py-4 text-center text-[15px] font-semibold"
+                style={{ background: C.navy, color: "#fff" }}
               >
                 Start 30-day free trial
               </Link>
@@ -1000,8 +1000,8 @@ function Marketplace() {
               attached to each product — you know exactly what you're buying, and where it came from. No middlemen.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#modules" className="rounded-lg px-5 py-3 text-[14px] font-medium" style={{ background: C.green, color: "#fff" }}>Browse marketplace</a>
-              <Link to="/auth" className="rounded-lg px-5 py-3 text-[14px] font-medium" style={{ border: `1.5px solid ${C.navy}`, color: C.navy }}>List your produce</Link>
+              <a href="#modules" className="rounded-full px-5 py-3 text-[14px] font-medium" style={{ background: C.navy, color: "#fff" }}>Browse marketplace</a>
+              <Link to="/auth" className="rounded-full px-5 py-3 text-[14px] font-medium" style={{ border: `1px solid ${C.border}`, color: C.navy, background: C.white }}>List your produce</Link>
             </div>
           </div>
           <div className="space-y-4">
@@ -1186,7 +1186,7 @@ function Footer() {
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <img src={agraxLogo.url} alt="Agrax" style={{ height: 64, width: "auto", background: "rgba(255,255,255,0.96)", padding: "8px 14px", borderRadius: 12 }} />
-            <div className="mt-4" style={{ ...serif, fontStyle: "italic", fontSize: 18, color: C.goldLight }}>Farm Smarter.</div>
+            <div className="mt-4" style={{ ...script, fontSize: 28, color: C.goldLight }}>Farm Smarter.</div>
             <p className="mt-4 max-w-sm" style={{ color: "rgba(255,255,255,0.45)", fontSize: 14, lineHeight: 1.7 }}>
               Agrax is Africa's multi-enterprise Agritech cloud ERP. Livestock, crops, orchard, poultry, apiary,
               finances and team — one intelligent platform for the modern farm.
