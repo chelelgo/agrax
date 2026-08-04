@@ -849,21 +849,21 @@ function Testimonials() {
       quote: "We manage a cooperative of 12 farms. Agrax lets us see all twelve locations from one dashboard and generate consolidated investor reports in minutes." },
   ];
   return (
-    <section style={{ background: C.navy, padding: "96px 5%" }}>
+    <section style={{ background: C.cream, padding: "96px 5%" }}>
       <div className="mx-auto max-w-[1240px]">
         <div className="text-center">
-          <Eyebrow icon={<MessageCircle size={14} />} label="What farmers say" color={C.gold} />
-          <h2 className="mt-3 text-white" style={{ ...serif, fontSize: "clamp(28px,4vw,44px)" }}>Real farms. Real results.</h2>
+          <div className="inline-flex justify-center"><Eyebrow icon={<MessageCircle size={13} />} label="What farmers say" /></div>
+          <h2 className="mt-3" style={{ ...serif, color: C.navy, fontSize: "clamp(28px,4vw,48px)" }}>Real farms. Real results.</h2>
         </div>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {cards.map((t, i) => (
             <Reveal key={t.init} delay={i * 0.1}>
               <div style={{
-                background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.10)",
-                borderRadius: 16, padding: 30,
+                background: C.white, border: `1px solid ${C.border}`,
+                borderRadius: 16, padding: 30, height: "100%",
               }}>
-                <div style={{ color: C.goldLight, letterSpacing: 2, fontSize: 14 }}>★★★★★</div>
-                <p className="mt-4" style={{ ...serif, fontStyle: "italic", fontSize: 15, color: "rgba(255,255,255,0.8)", lineHeight: 1.7 }}>
+                <div style={{ color: C.gold, letterSpacing: 2, fontSize: 14 }}>★★★★★</div>
+                <p className="mt-4" style={{ fontSize: 15, color: C.navy, lineHeight: 1.75 }}>
                   “{t.quote}”
                 </p>
                 <div className="mt-6 flex items-center gap-3">
@@ -871,10 +871,11 @@ function Testimonials() {
                     width: 42, height: 42, borderRadius: 999, background: t.color, color: "#fff", fontWeight: 700, fontSize: 14,
                   }}>{t.init}</div>
                   <div>
-                    <div style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}>{t.name}</div>
-                    <div style={{ color: "rgba(255,255,255,0.55)", fontSize: 12 }}>{t.role}</div>
+                    <div style={{ color: C.navy, fontSize: 14, fontWeight: 600 }}>{t.name}</div>
+                    <div style={{ color: C.muted, fontSize: 12 }}>{t.role}</div>
                   </div>
                 </div>
+
               </div>
             </Reveal>
           ))}
