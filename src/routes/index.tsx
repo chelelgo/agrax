@@ -235,52 +235,47 @@ function Hero() {
     <section
       id="top"
       className="relative overflow-hidden"
-      style={{
-        minHeight: "100vh",
-        paddingTop: 84,
-        background: `linear-gradient(135deg, #0F3D6E 0%, ${C.navy} 55%, #0B4D2E 100%)`,
-      }}
+      style={{ paddingTop: 84, background: C.cream }}
     >
-      <div className="agrax-grain absolute inset-0 pointer-events-none" aria-hidden />
-      <div className="relative mx-auto grid max-w-[1240px] items-center gap-16 px-[5%] py-16 md:py-24 lg:grid-cols-2">
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-[5%] py-16 md:py-24 lg:grid-cols-[1.05fr_0.95fr]">
         {/* LEFT */}
         <div>
           <span
-            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px]"
-            style={{ border: `1px solid ${C.gold}`, color: C.gold }}
+            className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium"
+            style={{ border: `1px solid ${C.border}`, background: C.white, color: C.navy }}
           >
-            <Leaf size={14} /> Africa's most complete farm operating system
+            <Leaf size={13} style={{ color: C.green }} /> Africa's most complete farm operating system
           </span>
-          <h1 className="mt-6 text-white" style={{ ...serif, fontSize: "clamp(40px,5vw,68px)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>
-            The farm of<br />the future<br />starts <span style={{ color: C.goldLight }}>today.</span>
+          <h1 className="mt-7" style={{ ...serif, color: C.navy, fontSize: "clamp(40px,5.2vw,72px)", lineHeight: 1.02 }}>
+            The farm of<br />the future<br />starts <span style={{ color: C.green }}>today.</span>
           </h1>
-          <p className="mt-4" style={{ ...serif, fontStyle: "italic", fontSize: 20, color: "rgba(255,255,255,0.6)" }}>
+          <p className="mt-3" style={{ ...script, fontSize: 30, color: C.green, lineHeight: 1 }}>
             Farm Smarter.
           </p>
-          <p className="mt-6 max-w-[480px]" style={{ color: "rgba(255,255,255,0.75)", fontSize: 16, lineHeight: 1.7 }}>
+          <p className="mt-6 max-w-[500px]" style={{ color: C.muted, fontSize: 16.5, lineHeight: 1.75 }}>
             Agrax brings together every enterprise on your farm — livestock, crops, orchard, poultry, apiary,
             finances, and team — into one intelligent platform built for the realities of African commercial
             agriculture.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
               to="/auth"
               className="agrax-btn inline-flex items-center gap-2 font-medium"
-              style={{ background: C.gold, color: "#fff", padding: "16px 32px", fontSize: 17, borderRadius: 12, boxShadow: "0 10px 30px rgba(200,134,26,0.25)" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "#B5740F"; e.currentTarget.style.transform = "translateY(-1px)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = C.gold; e.currentTarget.style.transform = "translateY(0)"; }}
+              style={{ background: C.navy, color: "#fff", padding: "15px 30px", fontSize: 16, borderRadius: 999 }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "#0F2238"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = C.navy; }}
             >
-              <Rocket size={18} /> Start 30-day free trial
+              <Rocket size={17} /> Start 30-day free trial
             </Link>
             <a
               href="#modules"
               className="agrax-btn inline-flex items-center gap-2 font-medium"
-              style={{ border: "1px solid rgba(255,255,255,0.4)", color: "#fff", padding: "16px 32px", fontSize: 17, borderRadius: 12 }}
+              style={{ border: `1px solid ${C.navy}`, color: C.navy, padding: "15px 30px", fontSize: 16, borderRadius: 999, background: "transparent" }}
             >
               See how it works <ChevronRight size={16} />
             </a>
           </div>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2" style={{ color: "rgba(255,255,255,0.5)", fontSize: 13 }}>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2" style={{ color: C.muted, fontSize: 13 }}>
             {["No credit card needed", "30 days free", "Cancel anytime"].map((t) => (
               <span key={t} className="inline-flex items-center gap-2">
                 <Check size={14} style={{ color: C.green }} /> {t}
@@ -294,41 +289,39 @@ function Hero() {
           <div
             className="agrax-float"
             style={{
-              background: "rgba(255,255,255,0.07)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
-              border: "1px solid rgba(255,255,255,0.12)",
-              borderRadius: 20,
-              padding: 28,
-              boxShadow: "0 30px 80px rgba(0,0,0,0.35)",
+              background: C.white,
+              border: `1px solid ${C.border}`,
+              borderRadius: 18,
+              padding: 26,
+              boxShadow: "0 24px 60px rgba(23,49,79,0.10)",
             }}
           >
-            <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, letterSpacing: 1 }}>
+            <div style={{ color: C.muted, fontSize: 10.5, letterSpacing: 1.4, fontWeight: 600 }}>
               SUNRISE FARM · LIVE DASHBOARD
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
               {[
-                { v: "348 L", c: "#6EDB7A", l: "Milk today" },
-                { v: "KES 184K", c: C.goldLight, l: "Revenue this month" },
-                { v: "142", c: "#fff", l: "Animals registered" },
-                { v: "6", c: "#6EDB7A", l: "Active crop plots" },
+                { v: "348 L", c: C.green, l: "Milk today" },
+                { v: "KES 184K", c: C.gold, l: "Revenue this month" },
+                { v: "142", c: C.navy, l: "Animals registered" },
+                { v: "6", c: C.green, l: "Active crop plots" },
               ].map((s) => (
-                <div key={s.l} style={{ background: "rgba(255,255,255,0.06)", borderRadius: 12, padding: 16 }}>
-                  <div style={{ ...serif, fontSize: 28, color: s.c, lineHeight: 1 }}>{s.v}</div>
-                  <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 12, marginTop: 6 }}>{s.l}</div>
+                <div key={s.l} style={{ background: C.cream, border: `1px solid ${C.border}`, borderRadius: 12, padding: 16 }}>
+                  <div style={{ ...serif, fontSize: 26, color: s.c, lineHeight: 1 }}>{s.v}</div>
+                  <div style={{ color: C.muted, fontSize: 12, marginTop: 6 }}>{s.l}</div>
                 </div>
               ))}
             </div>
             <div className="mt-4 space-y-2">
               <div className="flex items-start gap-2" style={{
-                background: "rgba(200,134,26,0.15)", border: "1px solid rgba(200,134,26,0.3)",
-                borderRadius: 10, padding: "12px 14px", color: C.goldLight, fontSize: 13
+                background: C.goldPale, border: `1px solid rgba(200,137,31,0.28)`,
+                borderRadius: 10, padding: "12px 14px", color: "#8A5C11", fontSize: 13
               }}>
                 <AlertTriangle size={16} /> <span>Cow #A-14: SCC above threshold — vet check needed</span>
               </div>
               <div className="flex items-start gap-2" style={{
-                background: "rgba(46,155,63,0.12)", border: "1px solid rgba(46,155,63,0.25)",
-                borderRadius: 10, padding: "12px 14px", color: "#8fe89a", fontSize: 13
+                background: C.greenPale, border: `1px solid rgba(46,158,82,0.25)`,
+                borderRadius: 10, padding: "12px 14px", color: "#1D6B39", fontSize: 13
               }}>
                 <TrendingUp size={16} /> <span>Revenue up 22% vs last month</span>
               </div>
@@ -340,53 +333,36 @@ function Hero() {
               ].map((c) => (
                 <span key={c.l} style={{
                   fontSize: 11, padding: "4px 10px", borderRadius: 20,
-                  background: c.g ? "rgba(46,155,63,0.2)" : "rgba(255,255,255,0.08)",
-                  color: c.g ? "#a7e4b0" : "rgba(255,255,255,0.8)",
-                  border: `1px solid ${c.g ? "rgba(46,155,63,0.3)" : "rgba(255,255,255,0.12)"}`,
+                  background: c.g ? C.greenPale : C.cream,
+                  color: c.g ? "#1D6B39" : C.muted,
+                  border: `1px solid ${c.g ? "rgba(46,158,82,0.25)" : C.border}`,
                 }}>{c.l}</span>
               ))}
             </div>
           </div>
         </div>
       </div>
-
-      {/* Field horizon */}
-      <svg viewBox="0 0 1440 220" className="absolute bottom-0 left-0 w-full" preserveAspectRatio="none" aria-hidden style={{ height: 180 }}>
-        <path d="M0,140 C240,80 480,180 720,120 C960,60 1200,180 1440,110 L1440,220 L0,220 Z" fill="rgba(46,155,63,0.08)" />
-        <path d="M0,170 C240,120 480,200 720,150 C960,100 1200,200 1440,150 L1440,220 L0,220 Z" fill="rgba(46,155,63,0.10)" />
-        <path d="M0,195 C240,170 480,210 720,180 C960,160 1200,210 1440,185 L1440,220 L0,220 Z" fill="rgba(46,155,63,0.15)" />
-        {/* wheat stalks */}
-        {[40, 90, 1360, 1400].map((x, i) => (
-          <g key={i} transform={`translate(${x} 130)`} fill="rgba(200,134,26,0.30)">
-            <rect x="-1" y="0" width="2" height="70" />
-            <ellipse cx="-4" cy="6" rx="3" ry="7" />
-            <ellipse cx="4" cy="6" rx="3" ry="7" />
-            <ellipse cx="-5" cy="18" rx="3" ry="7" />
-            <ellipse cx="5" cy="18" rx="3" ry="7" />
-          </g>
-        ))}
-      </svg>
     </section>
   );
 }
 
 /* ────────────────────────────────────────────
-   Dividers
+   Dividers — hairline rules (reference style)
    ──────────────────────────────────────────── */
-function Wave({ from, to, flip = false }: { from: string; to: string; flip?: boolean }) {
+function Rule({ bg }: { bg: string }) {
   return (
-    <div style={{ background: from, overflow: "hidden", lineHeight: 0 }}>
-      <svg viewBox="0 0 1440 80" preserveAspectRatio="none" style={{ display: "block", width: "100%", height: 80, transform: flip ? "scaleY(-1)" : undefined }}>
-        <path d="M0,40 C240,80 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z" fill={to} />
-      </svg>
+    <div style={{ background: bg }}>
+      <div className="mx-auto max-w-[1240px] px-[5%]">
+        <div style={{ height: 1, background: C.border }} />
+      </div>
     </div>
   );
 }
-const DividerHeroToFeatures = () => <Wave from={C.navy} to={C.white} />;
-const DividerFeaturesToHow = () => <Wave from={C.white} to={C.cream} />;
-const DividerHowToWalk = () => <Wave from={C.cream} to={C.white} />;
-const DividerWalkToTestimonials = () => <Wave from={C.cream} to={C.navy} />;
-const DividerTestimonialsToPricing = () => <Wave from={C.navy} to={C.cream} />;
+const DividerHeroToFeatures = () => <Rule bg={C.cream} />;
+const DividerFeaturesToHow = () => <Rule bg={C.white} />;
+const DividerHowToWalk = () => <Rule bg={C.cream} />;
+const DividerWalkToTestimonials = () => <Rule bg={C.cream} />;
+const DividerTestimonialsToPricing = () => <Rule bg={C.cream} />;
 
 /* ────────────────────────────────────────────
    Section header helper
