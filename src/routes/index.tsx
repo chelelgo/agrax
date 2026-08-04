@@ -369,7 +369,8 @@ const DividerTestimonialsToPricing = () => <Rule bg={C.cream} />;
    ──────────────────────────────────────────── */
 function Eyebrow({ icon, label, color = C.green }: { icon: React.ReactNode; label: string; color?: string }) {
   return (
-    <div className="inline-flex items-center gap-2" style={{ color, fontSize: 13, fontWeight: 600 }}>
+    <div className="inline-flex items-center gap-2" style={{ color, fontSize: 11.5, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase" }}>
+      <span style={{ width: 22, height: 1, background: color, display: "inline-block" }} aria-hidden />
       {icon} <span>{label}</span>
     </div>
   );
