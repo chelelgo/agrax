@@ -149,7 +149,7 @@ function Nav() {
     { href: "#features", label: "Features" },
     { href: "/modules", label: "Platform" },
     { href: "#pricing", label: "Pricing" },
-    { href: "#marketplace", label: "Marketplace" },
+    { href: "/marketplace", label: "Marketplace" },
     { href: "#contact", label: "Contact" },
   ];
   return (
