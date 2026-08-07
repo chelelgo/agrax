@@ -73,7 +73,7 @@ export const products: Product[] = [
 
   { id: "AGX-7001", name: "Grafted Hass Avocado Seedling", category: "Seedlings & Inputs", emoji: "🌱", price: 320, unit: "seedling", farm: "Kandara Nursery", county: "Murang'a", stock: 1980, rating: 4.8, reviews: 205, tags: ["Best seller"], verified: true, blurb: "Grafted on Duke 7 rootstock, 12–18 months old, hardened off and ready to plant." },
   { id: "AGX-7002", name: "Macadamia Seedling — Beaumont", category: "Seedlings & Inputs", emoji: "🌳", price: 420, unit: "seedling", farm: "Kandara Nursery", county: "Murang'a", stock: 1100, rating: 4.6, reviews: 63, tags: [], verified: true, blurb: "Beaumont variety macadamia with strong taproot and verified graft union." },
-  { id: "AGX-7003", name: "Dairy Meal (18% CP) — 70kg", category: "Seedlings & Inputs", emoji: "🌾", price: 2940, unit: "70kg bag", farm: "Agrax Inputs Depot", county: "Nakuru", stock: 340, rating 	: 4.5, reviews: 78, tags: [], verified: true, blurb: "High-energy dairy meal formulated for peak lactation. Bulk pricing on 20+ bags." },
+  { id: "AGX-7003", name: "Dairy Meal (18% CP) — 70kg", category: "Seedlings & Inputs", emoji: "🌾", price: 2940, unit: "70kg bag", farm: "Agrax Inputs Depot", county: "Nakuru", stock: 340, rating: 4.5, reviews: 78, tags: [], verified: true, blurb: "High-energy dairy meal formulated for peak lactation. Bulk pricing on 20+ bags." },
   { id: "AGX-7004", name: "Layers Mash — 50kg", category: "Seedlings & Inputs", emoji: "🥣", price: 2650, unit: "50kg bag", farm: "Agrax Inputs Depot", county: "Nakuru", stock: 410, rating: 4.4, reviews: 52, tags: [], verified: true, blurb: "Balanced layers mash with calcium for shell strength. Delivered countrywide." },
 ];
 
