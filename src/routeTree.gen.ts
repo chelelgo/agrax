@@ -15,6 +15,7 @@ import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated.tasks'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
 import { Route as AuthenticatedIntelligenceIndexRouteImport } from './routes/_authenticated.intelligence.index'
@@ -80,6 +81,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MarketplaceRoute,
 } as any)
 const AuthenticatedTasksRoute = AuthenticatedTasksRouteImport.update({
   id: '/tasks',
@@ -295,11 +301,12 @@ const AuthenticatedFarmLivestockProductionDairyRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/marketplace': typeof MarketplaceRoute
+  '/marketplace': typeof MarketplaceRouteWithChildren
   '/modules': typeof ModulesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/tasks': typeof AuthenticatedTasksRoute
+  '/marketplace/': typeof MarketplaceIndexRoute
   '/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
   '/business/marketplace': typeof AuthenticatedBusinessMarketplaceRoute
   '/business/sales': typeof AuthenticatedBusinessSalesRoute
@@ -338,11 +345,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/marketplace': typeof MarketplaceRoute
   '/modules': typeof ModulesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/tasks': typeof AuthenticatedTasksRoute
+  '/marketplace': typeof MarketplaceIndexRoute
   '/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
   '/business/marketplace': typeof AuthenticatedBusinessMarketplaceRoute
   '/business/sales': typeof AuthenticatedBusinessSalesRoute
@@ -383,11 +390,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth': typeof AuthRoute
-  '/marketplace': typeof MarketplaceRoute
+  '/marketplace': typeof MarketplaceRouteWithChildren
   '/modules': typeof ModulesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
+  '/marketplace/': typeof MarketplaceIndexRoute
   '/_authenticated/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
   '/_authenticated/business/marketplace': typeof AuthenticatedBusinessMarketplaceRoute
   '/_authenticated/business/sales': typeof AuthenticatedBusinessSalesRoute
@@ -433,6 +441,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/dashboard'
     | '/tasks'
+    | '/marketplace/'
     | '/business/agri-finance'
     | '/business/marketplace'
     | '/business/sales'
@@ -471,11 +480,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/marketplace'
     | '/modules'
     | '/reset-password'
     | '/dashboard'
     | '/tasks'
+    | '/marketplace'
     | '/business/agri-finance'
     | '/business/marketplace'
     | '/business/sales'
@@ -520,6 +529,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/dashboard'
     | '/_authenticated/tasks'
+    | '/marketplace/'
     | '/_authenticated/business/agri-finance'
     | '/_authenticated/business/marketplace'
     | '/_authenticated/business/sales'
@@ -560,7 +570,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
-  MarketplaceRoute: typeof MarketplaceRoute
+  MarketplaceRoute: typeof MarketplaceRouteWithChildren
   ModulesRoute: typeof ModulesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
@@ -608,6 +618,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/marketplace/': {
+      id: '/marketplace/'
+      path: '/'
+      fullPath: '/marketplace/'
+      preLoaderRoute: typeof MarketplaceIndexRouteImport
+      parentRoute: typeof MarketplaceRoute
     }
     '/_authenticated/tasks': {
       id: '/_authenticated/tasks'
@@ -957,11 +974,23 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface MarketplaceRouteChildren {
+  MarketplaceIndexRoute: typeof MarketplaceIndexRoute
+}
+
+const MarketplaceRouteChildren: MarketplaceRouteChildren = {
+  MarketplaceIndexRoute: MarketplaceIndexRoute,
+}
+
+const MarketplaceRouteWithChildren = MarketplaceRoute._addFileChildren(
+  MarketplaceRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
-  MarketplaceRoute: MarketplaceRoute,
+  MarketplaceRoute: MarketplaceRouteWithChildren,
   ModulesRoute: ModulesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }

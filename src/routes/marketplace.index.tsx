@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Search, MapPin, ChevronDown } from "lucide-react";
 import {
-  C, CardSkeleton, display, EmptyState, Eyebrow, ListingCard, MarketFooter,
+  C, CardSkeleton, display, EmptyState, Eyebrow, ListingCard,
   pillStyle, Reveal, SellerBand, cardStyle, serifItalic,
 } from "@/components/market/market-ui";
 import {
@@ -81,7 +81,7 @@ function MarketplaceIndex() {
   }, [query, search.category, search.location, search.sort]);
 
   const setSearch = (patch: Partial<MarketSearch>) =>
-    navigate({ search: (prev) => ({ ...prev, ...patch }), resetScroll: false });
+    navigate({ search: (prev: MarketSearch) => ({ ...prev, ...patch }), resetScroll: false });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
