@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
+import { Route as MarketplaceNewRouteImport } from './routes/marketplace.new'
 import { Route as MarketplaceIdRouteImport } from './routes/marketplace.$id'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated.tasks'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
@@ -86,6 +87,11 @@ const IndexRoute = IndexRouteImport.update({
 const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => MarketplaceRoute,
+} as any)
+const MarketplaceNewRoute = MarketplaceNewRouteImport.update({
+  id: '/new',
+  path: '/new',
   getParentRoute: () => MarketplaceRoute,
 } as any)
 const MarketplaceIdRoute = MarketplaceIdRouteImport.update({
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/marketplace/$id': typeof MarketplaceIdRoute
+  '/marketplace/new': typeof MarketplaceNewRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
   '/business/marketplace': typeof AuthenticatedBusinessMarketplaceRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/marketplace/$id': typeof MarketplaceIdRoute
+  '/marketplace/new': typeof MarketplaceNewRoute
   '/marketplace': typeof MarketplaceIndexRoute
   '/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
   '/business/marketplace': typeof AuthenticatedBusinessMarketplaceRoute
@@ -404,6 +412,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/marketplace/$id': typeof MarketplaceIdRoute
+  '/marketplace/new': typeof MarketplaceNewRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/_authenticated/business/agri-finance': typeof AuthenticatedBusinessAgriFinanceRoute
   '/_authenticated/business/marketplace': typeof AuthenticatedBusinessMarketplaceRoute
@@ -451,6 +460,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/tasks'
     | '/marketplace/$id'
+    | '/marketplace/new'
     | '/marketplace/'
     | '/business/agri-finance'
     | '/business/marketplace'
@@ -495,6 +505,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/tasks'
     | '/marketplace/$id'
+    | '/marketplace/new'
     | '/marketplace'
     | '/business/agri-finance'
     | '/business/marketplace'
@@ -541,6 +552,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/tasks'
     | '/marketplace/$id'
+    | '/marketplace/new'
     | '/marketplace/'
     | '/_authenticated/business/agri-finance'
     | '/_authenticated/business/marketplace'
@@ -636,6 +648,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/marketplace/'
       preLoaderRoute: typeof MarketplaceIndexRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
+    '/marketplace/new': {
+      id: '/marketplace/new'
+      path: '/new'
+      fullPath: '/marketplace/new'
+      preLoaderRoute: typeof MarketplaceNewRouteImport
       parentRoute: typeof MarketplaceRoute
     }
     '/marketplace/$id': {
@@ -995,11 +1014,13 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 
 interface MarketplaceRouteChildren {
   MarketplaceIdRoute: typeof MarketplaceIdRoute
+  MarketplaceNewRoute: typeof MarketplaceNewRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
 }
 
 const MarketplaceRouteChildren: MarketplaceRouteChildren = {
   MarketplaceIdRoute: MarketplaceIdRoute,
+  MarketplaceNewRoute: MarketplaceNewRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
 }
 
