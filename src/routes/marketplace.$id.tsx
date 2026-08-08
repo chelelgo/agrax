@@ -109,7 +109,7 @@ function ListingDetail() {
               <p style={{ color: C.gray, fontSize: 15, marginTop: 8, lineHeight: 1.7, maxWidth: 640 }}>{l.description}</p>
 
               <div className="mt-6 flex flex-wrap gap-2">
-                {l.tags.map((t) => (
+                {l.tags.map((t: string) => (
                   <span key={t} style={{ background: "#fff", border: `1px solid ${C.border}`, color: C.navy, borderRadius: 999, fontSize: 12, fontWeight: 500, padding: "6px 14px" }}>
                     {t}
                   </span>
