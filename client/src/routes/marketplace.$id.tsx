@@ -47,7 +47,7 @@ function ListingDetail() {
   return (
     <main style={{ padding: "36px 5% 0" }}>
       <div className="mx-auto max-w-[1240px]">
-        <Link to="/marketplace" style={{ color: C.green, fontSize: 13, fontWeight: 600 }}>← Back to marketplace</Link>
+        <Link to="/marketplace" search={{ category: "", location: "", q: "", sort: "latest" }} style={{ color: C.green, fontSize: 13, fontWeight: 600 }}>← Back to marketplace</Link>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           {/* LEFT */}
@@ -188,7 +188,7 @@ function ListingMissing() {
       <h1 style={{ ...display, fontSize: 26, color: C.navy, marginTop: 10 }}>This listing is no longer available</h1>
       <p style={{ color: C.gray, fontSize: 14, marginTop: 8 }}>It may have sold out. Browse other verified farm listings instead.</p>
       <div className="mt-6 flex justify-center">
-        <Link to="/marketplace" style={pillStyle("green")}>Back to marketplace</Link>
+        <Link to="/marketplace" search={{ category: "", location: "", q: "", sort: "latest" }} style={pillStyle("green")}>Back to marketplace</Link>
       </div>
     </main>
   );
