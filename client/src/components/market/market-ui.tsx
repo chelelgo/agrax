@@ -390,7 +390,7 @@ export function MarketFooter() {
         <div className="flex flex-wrap items-center gap-5" style={{ fontSize: 13 }}>
           <Link to="/" style={{ color: "inherit" }}>Home</Link>
           <Link to="/modules" style={{ color: "inherit" }}>Platform</Link>
-          <Link to="/marketplace" style={{ color: "inherit" }}>Marketplace</Link>
+          <Link to="/marketplace" search={{ category: "", location: "", q: "", sort: "latest" }} style={{ color: "inherit" }}>Marketplace</Link>
           <Link to="/auth" style={{ color: "inherit" }}>Sign in</Link>
         </div>
       </div>
