@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+import { api, setAuthToken } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,10 +44,12 @@ function AuthPage() {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/dashboard" });
-      else setChecking(false);
-    });
+    const token = localStorage.getItem("auth_token");
+    if (token) {
+      navigate({ to: "/dashboard" });
+    } else {
+      setChecking(false);
+    }
   }, [navigate]);
 
   function toggleModule(id: string) {
@@ -58,12 +59,17 @@ function AuthPage() {
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Welcome back to Agrax");
-    router.invalidate();
-    navigate({ to: "/dashboard" });
+    try {
+      const { token } = await api.auth.login({ email, password });
+      setAuthToken(token);
+      toast.success("Welcome back to Agrax");
+      router.invalidate();
+      navigate({ to: "/dashboard" });
+    } catch (error: any) {
+      toast.error(error.message || "Sign in failed");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleSignUp(e: React.FormEvent) {
@@ -71,47 +77,31 @@ function AuthPage() {
     if (!farmName.trim()) return toast.error("Please enter your farm name");
     if (selectedModules.length === 0) return toast.error("Pick at least one module to enable");
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: {
-          full_name: fullName,
-          farm_name: farmName,
-          team_size: teamSize,
-          modules: selectedModules,
-        },
-      },
-    });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Farm created — check your inbox to confirm your email.");
-    setTab("signin");
+    try {
+      const { token } = await api.auth.register({
+        email,
+        password,
+        fullName: fullName || undefined,
+      });
+      setAuthToken(token);
+      toast.success("Farm created — check your inbox to confirm your email.");
+      setTab("signin");
+    } catch (error: any) {
+      toast.error(error.message || "Sign up failed");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleGoogle() {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      setLoading(false);
-      toast.error(result.error.message || "Google sign-in failed");
-      return;
-    }
-    if (result.redirected) return; // browser will redirect
-    router.invalidate();
-    navigate({ to: "/dashboard" });
+    toast.error("Google sign-in not yet configured for backend");
+    setLoading(false);
   }
 
   async function handleForgot() {
     if (!email) return toast.error("Enter your email above first");
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) return toast.error(error.message);
-    toast.success("Password reset link sent to your inbox");
+    toast.error("Password reset not yet implemented");
   }
 
   if (checking) {
