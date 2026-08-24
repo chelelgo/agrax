@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import type { User } from "@supabase/supabase-js";
+import { api, clearAuth } from "@/lib/api";
 
 export type UserProfile = {
   id: string;
@@ -22,19 +21,27 @@ export type OrgMembership = {
   } | null;
 };
 
+export type AuthUser = {
+  id: string;
+  email: string;
+  profile: UserProfile | null;
+  activeOrganizationId: string | null;
+};
+
 export function useAuthUser() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user ?? null);
+    const token = localStorage.getItem("auth_token");
+    if (token) {
+      api.auth.me()
+        .then((data) => setUser(data))
+        .catch(() => clearAuth())
+        .finally(() => setLoading(false));
+    } else {
       setLoading(false);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setUser(session?.user ?? null);
-    });
-    return () => sub.subscription.unsubscribe();
+    }
   }, []);
 
   return { user, loading };
@@ -45,13 +52,15 @@ export function useProfile(userId: string | undefined) {
     enabled: !!userId,
     queryKey: ["profile", userId],
     queryFn: async (): Promise<UserProfile | null> => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, full_name, phone, avatar_url, active_organization_id")
-        .eq("id", userId!)
-        .maybeSingle();
-      if (error) throw error;
-      return data as UserProfile | null;
+      if (!userId) return null;
+      const data = await api.profiles.me();
+      return {
+        id: data.id,
+        full_name: data.fullName ?? null,
+        phone: data.phone ?? null,
+        avatar_url: data.avatarUrl ?? null,
+        active_organization_id: data.activeOrganizationId ?? null,
+      };
     },
   });
 }
@@ -61,17 +70,23 @@ export function useMemberships(userId: string | undefined) {
     enabled: !!userId,
     queryKey: ["memberships", userId],
     queryFn: async (): Promise<OrgMembership[]> => {
-      const { data, error } = await supabase
-        .from("organization_members")
-        .select("organization_id, role, organizations(id, name, slug, currency)")
-        .eq("user_id", userId!);
-      if (error) throw error;
-      return (data ?? []) as unknown as OrgMembership[];
+      if (!userId) return [];
+      const organizations = await api.organizations.list();
+      return organizations.map((org: any) => ({
+        organization_id: org.id,
+        role: org.userRole,
+        organizations: {
+          id: org.id,
+          name: org.name,
+          slug: org.slug,
+          currency: org.currency,
+        },
+      }));
     },
   });
 }
 
 export async function signOut(onDone?: () => void) {
-  await supabase.auth.signOut();
+  clearAuth();
   onDone?.();
 }

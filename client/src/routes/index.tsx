@@ -1000,7 +1000,7 @@ function Marketplace() {
               attached to each product — you know exactly what you're buying, and where it came from. No middlemen.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/marketplace" className="rounded-full px-5 py-3 text-[14px] font-medium" style={{ background: C.navy, color: "#fff" }}>Browse marketplace</Link>
+              <Link to="/marketplace" search={{ category: "", location: "", q: "", sort: "latest" }} className="rounded-full px-5 py-3 text-[14px] font-medium" style={{ background: C.navy, color: "#fff" }}>Browse marketplace</Link>
               <Link to="/auth" className="rounded-full px-5 py-3 text-[14px] font-medium" style={{ border: `1px solid ${C.border}`, color: C.navy, background: C.white }}>List your produce</Link>
             </div>
           </div>

@@ -37,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { signOut } from "@/lib/auth-hooks";
 import agraxLogo from "@/assets/agrax-logo.jpg.asset.json";
 
 type NavLeaf = { kind: "leaf"; to: string; label: string; badge?: string | number };
@@ -280,11 +281,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             Help & docs
           </button>
           <button
-            onClick={async () => {
-              const { supabase } = await import("@/integrations/supabase/client");
-              await supabase.auth.signOut();
-              window.location.href = "/auth";
-            }}
+            onClick={() => signOut(() => { window.location.href = "/auth"; })}
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12px] text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white/85"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
