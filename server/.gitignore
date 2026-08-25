@@ -1,0 +1,7 @@
+# Test coverage
+coverage/
+*.lcov
+
+# Jest config
+jest.config.cjs
+jest.setup.ts
