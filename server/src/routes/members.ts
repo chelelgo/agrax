@@ -3,7 +3,12 @@ import { z } from "zod";
 import { AppDataSource } from "../config/data-source.js";
 import { OrganizationMember } from "../entities/OrganizationMember.js";
 import { OrgRole } from "../entities/enums.js";
-import { AuthenticatedRequest, requireOrgRoleFromParam, asyncHandler, AppError } from "../middleware/index.js";
+import {
+  AuthenticatedRequest,
+  requireOrgRoleFromParam,
+  asyncHandler,
+  AppError,
+} from "../middleware/index.js";
 
 export const memberRoutes = Router();
 
@@ -19,7 +24,15 @@ const updateMemberSchema = z.object({
 // Get organization members
 memberRoutes.get(
   "/:organizationId",
-  requireOrgRoleFromParam("organizationId", OrgRole.OWNER, OrgRole.MANAGER, OrgRole.WORKER, OrgRole.ACCOUNTANT, OrgRole.VET, OrgRole.VIEWER),
+  requireOrgRoleFromParam(
+    "organizationId",
+    OrgRole.OWNER,
+    OrgRole.MANAGER,
+    OrgRole.WORKER,
+    OrgRole.ACCOUNTANT,
+    OrgRole.VET,
+    OrgRole.VIEWER,
+  ),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const memberRepo = AppDataSource.getRepository(OrganizationMember);
     const members = await memberRepo.find({
@@ -27,7 +40,7 @@ memberRoutes.get(
     });
 
     res.json(members);
-  })
+  }),
 );
 
 // Invite member (placeholder - would integrate with email service)
@@ -62,7 +75,7 @@ memberRoutes.post(
     await AppDataSource.getRepository(OrganizationMember).save(member);
 
     res.status(201).json(member);
-  })
+  }),
 );
 
 // Update member role
@@ -87,7 +100,10 @@ memberRoutes.patch(
     }
 
     // Prevent non-owners from assigning owner role
-    if (data.role === OrgRole.OWNER && req.user!.orgRoles.get(req.params.organizationId) !== OrgRole.OWNER) {
+    if (
+      data.role === OrgRole.OWNER &&
+      req.user!.orgRoles.get(req.params.organizationId) !== OrgRole.OWNER
+    ) {
       throw new AppError(403, "Only owners can assign owner role");
     }
 
@@ -95,7 +111,7 @@ memberRoutes.patch(
     await memberRepo.save(member);
 
     res.json(member);
-  })
+  }),
 );
 
 // Remove member
@@ -119,19 +135,30 @@ memberRoutes.delete(
 
     // Managers can only remove workers/viewers
     const requesterRole = req.user!.orgRoles.get(req.params.organizationId);
-    if (requesterRole === OrgRole.MANAGER && [OrgRole.OWNER, OrgRole.MANAGER, OrgRole.ACCOUNTANT, OrgRole.VET].includes(member.role)) {
+    if (
+      requesterRole === OrgRole.MANAGER &&
+      [OrgRole.OWNER, OrgRole.MANAGER, OrgRole.ACCOUNTANT, OrgRole.VET].includes(member.role)
+    ) {
       throw new AppError(403, "Insufficient permissions to remove this member");
     }
 
     await memberRepo.remove(member);
     res.status(204).send();
-  })
+  }),
 );
 
 // Leave organization
 memberRoutes.post(
   "/:organizationId/leave",
-  requireOrgRoleFromParam("organizationId", OrgRole.OWNER, OrgRole.MANAGER, OrgRole.WORKER, OrgRole.ACCOUNTANT, OrgRole.VET, OrgRole.VIEWER),
+  requireOrgRoleFromParam(
+    "organizationId",
+    OrgRole.OWNER,
+    OrgRole.MANAGER,
+    OrgRole.WORKER,
+    OrgRole.ACCOUNTANT,
+    OrgRole.VET,
+    OrgRole.VIEWER,
+  ),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const memberRepo = AppDataSource.getRepository(OrganizationMember);
     const member = await memberRepo.findOne({
@@ -149,5 +176,5 @@ memberRoutes.post(
 
     await memberRepo.remove(member);
     res.status(204).send();
-  })
+  }),
 );

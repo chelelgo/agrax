@@ -5,13 +5,22 @@ import { Organization } from "../entities/Organization.js";
 import { OrganizationMember } from "../entities/OrganizationMember.js";
 import { Profile } from "../entities/Profile.js";
 import { OrgRole } from "../entities/enums.js";
-import { AuthenticatedRequest, requireOrgRoleFromParam, asyncHandler, AppError } from "../middleware/index.js";
+import {
+  AuthenticatedRequest,
+  requireOrgRoleFromParam,
+  asyncHandler,
+  AppError,
+} from "../middleware/index.js";
 
 export const organizationRoutes = Router();
 
 const createOrgSchema = z.object({
   name: z.string().min(1).max(100),
-  slug: z.string().min(1).max(50).regex(/^[a-z0-9-]+$/),
+  slug: z
+    .string()
+    .min(1)
+    .max(50)
+    .regex(/^[a-z0-9-]+$/),
   country: z.string().optional(),
   currency: z.string().length(3).optional(),
   timezone: z.string().optional(),
@@ -41,13 +50,21 @@ organizationRoutes.get(
     }));
 
     res.json(organizations);
-  })
+  }),
 );
 
 // Get organization by ID
 organizationRoutes.get(
   "/:organizationId",
-  requireOrgRoleFromParam("organizationId", OrgRole.OWNER, OrgRole.MANAGER, OrgRole.WORKER, OrgRole.ACCOUNTANT, OrgRole.VET, OrgRole.VIEWER),
+  requireOrgRoleFromParam(
+    "organizationId",
+    OrgRole.OWNER,
+    OrgRole.MANAGER,
+    OrgRole.WORKER,
+    OrgRole.ACCOUNTANT,
+    OrgRole.VET,
+    OrgRole.VIEWER,
+  ),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgRepo = AppDataSource.getRepository(Organization);
     const organization = await orgRepo.findOne({
@@ -59,7 +76,7 @@ organizationRoutes.get(
     }
 
     res.json(organization);
-  })
+  }),
 );
 
 // Create organization
@@ -93,7 +110,7 @@ organizationRoutes.post(
     await memberRepo.save(member);
 
     res.status(201).json(organization);
-  })
+  }),
 );
 
 // Update organization
@@ -116,7 +133,7 @@ organizationRoutes.patch(
     await orgRepo.save(organization);
 
     res.json(organization);
-  })
+  }),
 );
 
 // Delete organization
@@ -132,19 +149,30 @@ organizationRoutes.delete(
     }
 
     res.status(204).send();
-  })
+  }),
 );
 
 // Switch active organization
 organizationRoutes.post(
   "/:organizationId/switch",
-  requireOrgRoleFromParam("organizationId", OrgRole.OWNER, OrgRole.MANAGER, OrgRole.WORKER, OrgRole.ACCOUNTANT, OrgRole.VET, OrgRole.VIEWER),
+  requireOrgRoleFromParam(
+    "organizationId",
+    OrgRole.OWNER,
+    OrgRole.MANAGER,
+    OrgRole.WORKER,
+    OrgRole.ACCOUNTANT,
+    OrgRole.VET,
+    OrgRole.VIEWER,
+  ),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const profileRepo = AppDataSource.getRepository(Profile);
     await profileRepo.update(req.user!.id, {
       activeOrganizationId: req.params.organizationId,
     });
 
-    res.json({ message: "Active organization switched", activeOrganizationId: req.params.organizationId });
-  })
+    res.json({
+      message: "Active organization switched",
+      activeOrganizationId: req.params.organizationId,
+    });
+  }),
 );

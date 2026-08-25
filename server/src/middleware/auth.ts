@@ -6,6 +6,11 @@ import { OrganizationMember } from "../entities/OrganizationMember.js";
 import { UserRole } from "../entities/UserRole.js";
 import { AppRole, OrgRole } from "../entities/enums.js";
 
+export interface JwtPayload {
+  userId: string;
+  email: string;
+}
+
 export interface AuthenticatedRequest extends Request {
   user?: {
     id: string;
@@ -20,7 +25,9 @@ export interface AuthenticatedRequest extends Request {
 const JWT_SECRET = process.env.JWT_SECRET || "default-secret-change-me";
 
 export function generateToken(userId: string, email: string): string {
-  return jwt.sign({ userId, email }, JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || "7d" } as jwt.SignOptions);
+  return jwt.sign({ userId, email }, JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
+  } as jwt.SignOptions);
 }
 
 export function verifyToken(token: string): { userId: string; email: string } | null {
@@ -33,7 +40,7 @@ export function verifyToken(token: string): { userId: string; email: string } | 
 
 export async function authMiddleware(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
-  
+
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({ error: "No token provided" });
   }

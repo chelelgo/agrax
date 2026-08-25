@@ -40,23 +40,59 @@ async function request<T>(
 export const api = {
   auth: {
     register: (data: { email: string; password: string; fullName?: string }) =>
-      request<{ user: any; token: string }>("/auth/register", {
+      request<{ user: any; accessToken: string; refreshToken: string }>("/auth/register", {
         method: "POST",
         body: JSON.stringify(data),
       }),
 
     login: (data: { email: string; password: string }) =>
-      request<{ user: any; token: string }>("/auth/login", {
+      request<{ user: any; accessToken: string; refreshToken: string }>("/auth/login", {
         method: "POST",
         body: JSON.stringify(data),
       }),
 
+    refresh: (refreshToken: string) =>
+      request<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
+        method: "POST",
+        body: JSON.stringify({ refreshToken }),
+      }),
+
+    logout: (refreshToken: string) =>
+      request<void>("/auth/logout", {
+        method: "POST",
+        body: JSON.stringify({ refreshToken }),
+      }),
+
     me: () => request<any>("/auth/me"),
 
-    updateProfile: (data: { fullName?: string; phone?: string; avatarUrl?: string }) =>
+    updateProfile: (data: { fullName?: string; phone?: string; avatarUrl?: string; activeOrganizationId?: string }) =>
       request<any>("/auth/profile", {
         method: "PATCH",
         body: JSON.stringify(data),
+      }),
+
+    forgotPassword: (email: string) =>
+      request<{ message: string; resetToken?: string }>("/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      }),
+
+    resetPassword: (token: string, password: string) =>
+      request<{ message: string }>("/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ token, password }),
+      }),
+
+    verifyEmail: (token: string) =>
+      request<{ message: string }>("/auth/verify-email", {
+        method: "POST",
+        body: JSON.stringify({ token }),
+      }),
+
+    resendVerification: (email: string) =>
+      request<{ message: string }>("/auth/resend-verification", {
+        method: "POST",
+        body: JSON.stringify({ email }),
       }),
   },
 
@@ -120,6 +156,7 @@ export const api = {
 };
 
 export { ApiError };
+
 export function setAuthToken(token: string | null) {
   if (token) {
     localStorage.setItem("auth_token", token);
@@ -132,6 +169,19 @@ export function getAuthToken(): string | null {
   return localStorage.getItem("auth_token");
 }
 
+export function setRefreshToken(token: string | null) {
+  if (token) {
+    localStorage.setItem("refresh_token", token);
+  } else {
+    localStorage.removeItem("refresh_token");
+  }
+}
+
+export function getRefreshToken(): string | null {
+  return localStorage.getItem("refresh_token");
+}
+
 export function clearAuth() {
   localStorage.removeItem("auth_token");
+  localStorage.removeItem("refresh_token");
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, clearAuth } from "@/lib/api";
+import { api, clearAuth, getRefreshToken, setRefreshToken } from "@/lib/api";
 
 export type UserProfile = {
   id: string;
@@ -8,6 +8,7 @@ export type UserProfile = {
   phone: string | null;
   avatar_url: string | null;
   active_organization_id: string | null;
+  email_verified?: boolean;
 };
 
 export type OrgMembership = {
@@ -47,6 +48,21 @@ export function useAuthUser() {
   return { user, loading };
 }
 
+export async function refreshAccessToken(): Promise<string | null> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return null;
+
+  try {
+    const { accessToken, refreshToken: newRefreshToken } = await api.auth.refresh(refreshToken);
+    localStorage.setItem("auth_token", accessToken);
+    setRefreshToken(newRefreshToken);
+    return accessToken;
+  } catch {
+    clearAuth();
+    return null;
+  }
+}
+
 export function useProfile(userId: string | undefined) {
   return useQuery({
     enabled: !!userId,
@@ -60,6 +76,7 @@ export function useProfile(userId: string | undefined) {
         phone: data.phone ?? null,
         avatar_url: data.avatarUrl ?? null,
         active_organization_id: data.activeOrganizationId ?? null,
+        email_verified: data.emailVerified,
       };
     },
   });
@@ -87,6 +104,14 @@ export function useMemberships(userId: string | undefined) {
 }
 
 export async function signOut(onDone?: () => void) {
+  const refreshToken = getRefreshToken();
+  if (refreshToken) {
+    try {
+      await api.auth.logout(refreshToken);
+    } catch {
+      // Ignore logout errors
+    }
+  }
   clearAuth();
   onDone?.();
 }

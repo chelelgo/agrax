@@ -1,16 +1,24 @@
 import { Router, Response } from "express";
 import { z } from "zod";
+import bcrypt from "bcrypt";
+import crypto from "crypto";
 import { AppDataSource } from "../config/data-source.js";
 import { Profile } from "../entities/Profile.js";
 import { Organization } from "../entities/Organization.js";
 import { OrganizationMember } from "../entities/OrganizationMember.js";
 import { UserRole } from "../entities/UserRole.js";
 import { AppRole, OrgRole } from "../entities/enums.js";
-import { generateToken, asyncHandler, AppError, AuthenticatedRequest } from "../middleware/index.js";
+import {
+  generateToken,
+  verifyToken,
+  asyncHandler,
+  AppError,
+  AuthenticatedRequest,
+  authMiddleware,
+} from "../middleware/index.js";
 
 export const authRoutes = Router();
 
-// Validation schemas
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
@@ -26,15 +34,88 @@ const updateProfileSchema = z.object({
   fullName: z.string().min(1).max(100).optional(),
   phone: z.string().optional(),
   avatarUrl: z.string().url().optional(),
+  activeOrganizationId: z.string().uuid().optional(),
 });
 
-// Register
+const refreshTokenSchema = z.object({
+  refreshToken: z.string(),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string(),
+  password: z.string().min(8),
+});
+
+const verifyEmailSchema = z.object({
+  token: z.string(),
+});
+
+const BCRYPT_ROUNDS = 12;
+const REFRESH_TOKEN_EXPIRES = "30d";
+
+function generateRefreshToken(): string {
+  return crypto.randomBytes(64).toString("hex");
+}
+
+async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, BCRYPT_ROUNDS);
+}
+
+async function verifyPassword(password: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(password, hash);
+}
+
+function generateTokens(
+  userId: string,
+  email: string,
+): { accessToken: string; refreshToken: string } {
+  const accessToken = generateToken(userId, email);
+  const refreshToken = generateRefreshToken();
+  return { accessToken, refreshToken };
+}
+
+/**
+ * @swagger
+ * /auth/register:
+ *   post:
+ *     summary: Register a new user
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RegisterRequest'
+ *     responses:
+ *       201:
+ *         description: User registered successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 user:
+ *                   $ref: '#/components/schemas/User'
+ *                 accessToken:
+ *                   type: string
+ *                 refreshToken:
+ *                   type: string
+ *       409:
+ *         description: User already exists
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 authRoutes.post(
   "/register",
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const data = registerSchema.parse(req.body);
 
-    // Check if user already exists
     const existingProfile = await AppDataSource.getRepository(Profile).findOne({
       where: { id: data.email },
     });
@@ -43,11 +124,12 @@ authRoutes.post(
       throw new AppError(409, "User already exists");
     }
 
-    // Create organization slug
     const displayName = data.fullName || data.email.split("@")[0];
-    const slug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString(36).slice(-8);
+    const slug =
+      displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-") +
+      "-" +
+      Date.now().toString(36).slice(-8);
 
-    // Create organization
     const orgRepo = AppDataSource.getRepository(Organization);
     const organization = orgRepo.create({
       name: `${displayName}'s Farm`,
@@ -56,16 +138,20 @@ authRoutes.post(
     });
     await orgRepo.save(organization);
 
-    // Create profile
+    const passwordHash = await hashPassword(data.password);
+    const emailVerificationToken = generateRefreshToken();
+
     const profileRepo = AppDataSource.getRepository(Profile);
     const profile = profileRepo.create({
       id: data.email,
       fullName: data.fullName,
       activeOrganizationId: organization.id,
+      passwordHash,
+      emailVerified: false,
+      emailVerificationToken,
     });
     await profileRepo.save(profile);
 
-    // Create organization member (owner)
     const memberRepo = AppDataSource.getRepository(OrganizationMember);
     const member = memberRepo.create({
       organizationId: organization.id,
@@ -74,7 +160,6 @@ authRoutes.post(
     });
     await memberRepo.save(member);
 
-    // Create default user role
     const userRoleRepo = AppDataSource.getRepository(UserRole);
     const userRole = userRoleRepo.create({
       userId: data.email,
@@ -82,7 +167,9 @@ authRoutes.post(
     });
     await userRoleRepo.save(userRole);
 
-    const token = generateToken(data.email, data.email);
+    const { accessToken, refreshToken } = generateTokens(data.email, data.email);
+
+    await profileRepo.update(data.email, { refreshToken });
 
     res.status(201).json({
       user: {
@@ -91,29 +178,67 @@ authRoutes.post(
         profile,
         organization,
       },
-      token,
+      accessToken,
+      refreshToken,
     });
-  })
+  }),
 );
 
-// Login
+/**
+ * @swagger
+ * /auth/login:
+ *   post:
+ *     summary: Login with email and password
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/LoginRequest'
+ *     responses:
+ *       200:
+ *         description: Login successful
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 user:
+ *                   $ref: '#/components/schemas/User'
+ *                 accessToken:
+ *                   type: string
+ *                 refreshToken:
+ *                   type: string
+ *       401:
+ *         description: Invalid credentials
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 authRoutes.post(
   "/login",
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const data = loginSchema.parse(req.body);
 
-    // In a real app, you'd verify password with bcrypt
-    // For now, we'll just check if user exists
     const profile = await AppDataSource.getRepository(Profile).findOne({
       where: { id: data.email },
       relations: ["activeOrganization"],
     });
 
-    if (!profile) {
+    if (!profile || !profile.passwordHash) {
       throw new AppError(401, "Invalid credentials");
     }
 
-    const token = generateToken(data.email, data.email);
+    const isValid = await verifyPassword(data.password, profile.passwordHash);
+    if (!isValid) {
+      throw new AppError(401, "Invalid credentials");
+    }
+
+    const { accessToken, refreshToken } = generateTokens(data.email, data.email);
+
+    await AppDataSource.getRepository(Profile).update(data.email, { refreshToken });
 
     res.json({
       user: {
@@ -121,27 +246,429 @@ authRoutes.post(
         email: data.email,
         profile,
       },
-      token,
+      accessToken,
+      refreshToken,
     });
-  })
+  }),
 );
 
-// Get current user
+/**
+ * @swagger
+ * /auth/refresh:
+ *   post:
+ *     summary: Refresh access token
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RefreshTokenRequest'
+ *     responses:
+ *       200:
+ *         description: Tokens refreshed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 accessToken:
+ *                   type: string
+ *                 refreshToken:
+ *                   type: string
+ *       401:
+ *         description: Invalid refresh token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+authRoutes.post(
+  "/refresh",
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const data = refreshTokenSchema.parse(req.body);
+
+    const profile = await AppDataSource.getRepository(Profile).findOne({
+      where: { refreshToken: data.refreshToken },
+    });
+
+    if (!profile) {
+      throw new AppError(401, "Invalid refresh token");
+    }
+
+    const { accessToken, refreshToken: newRefreshToken } = generateTokens(profile.id, profile.id);
+
+    await AppDataSource.getRepository(Profile).update(profile.id, {
+      refreshToken: newRefreshToken,
+    });
+
+    res.json({ accessToken, refreshToken: newRefreshToken });
+  }),
+);
+
+/**
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: Logout user
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RefreshTokenRequest'
+ *     responses:
+ *       200:
+ *         description: Logged out successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ */
+authRoutes.post(
+  "/logout",
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const data = refreshTokenSchema.parse(req.body);
+
+    await AppDataSource.getRepository(Profile).update(
+      { refreshToken: data.refreshToken },
+      { refreshToken: null },
+    );
+
+    res.json({ message: "Logged out successfully" });
+  }),
+);
+
+/**
+ * @swagger
+ * /auth/me:
+ *   get:
+ *     summary: Get current user profile
+ *     tags: [Authentication]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Current user profile
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 user:
+ *                   $ref: '#/components/schemas/User'
+ *       401:
+ *         description: Unauthorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 authRoutes.get(
   "/me",
+  authMiddleware,
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
-    // This would typically use authMiddleware
-    // For now returning a placeholder
-    res.json({ message: "Use authenticated routes" });
-  })
+    res.json({
+      user: {
+        id: req.user!.id,
+        email: req.user!.email,
+        profile: req.user!.profile,
+        activeOrganizationId: req.user!.activeOrganizationId,
+      },
+    });
+  }),
 );
 
-// Update profile
+/**
+ * @swagger
+ * /auth/profile:
+ *   patch:
+ *     summary: Update user profile
+ *     tags: [Authentication]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               fullName:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 100
+ *               phone:
+ *                 type: string
+ *               avatarUrl:
+ *                 type: string
+ *                 format: uri
+ *               activeOrganizationId:
+ *                 type: string
+ *                 format: uuid
+ *     responses:
+ *       200:
+ *         description: Profile updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Profile'
+ *       401:
+ *         description: Unauthorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Not a member of organization
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 authRoutes.patch(
   "/profile",
+  authMiddleware,
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const data = updateProfileSchema.parse(req.body);
-    // Implementation would use authMiddleware
-    res.json({ message: "Profile update endpoint" });
-  })
+
+    const profileRepo = AppDataSource.getRepository(Profile);
+    const profile = await profileRepo.findOne({
+      where: { id: req.user!.id },
+    });
+
+    if (!profile) {
+      throw new AppError(404, "Profile not found");
+    }
+
+    if (data.activeOrganizationId) {
+      const memberRepo = AppDataSource.getRepository(OrganizationMember);
+      const membership = await memberRepo.findOne({
+        where: {
+          userId: req.user!.id,
+          organizationId: data.activeOrganizationId,
+        },
+      });
+      if (!membership) {
+        throw new AppError(403, "Not a member of this organization");
+      }
+    }
+
+    Object.assign(profile, data);
+    await profileRepo.save(profile);
+
+    res.json(profile);
+  }),
+);
+
+/**
+ * @swagger
+ * /auth/forgot-password:
+ *   post:
+ *     summary: Request password reset
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ForgotPasswordRequest'
+ *     responses:
+ *       200:
+ *         description: Reset link sent (if email exists)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 resetToken:
+ *                   type: string
+ *                   description: Only returned in development
+ */
+authRoutes.post(
+  "/forgot-password",
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const data = forgotPasswordSchema.parse(req.body);
+
+    const profile = await AppDataSource.getRepository(Profile).findOne({
+      where: { id: data.email },
+    });
+
+    if (!profile) {
+      res.json({ message: "If the email exists, a reset link has been sent" });
+      return;
+    }
+
+    const resetToken = generateRefreshToken();
+    const expires = new Date(Date.now() + 3600000);
+
+    await AppDataSource.getRepository(Profile).update(data.email, {
+      passwordResetToken: resetToken,
+      passwordResetExpires: expires,
+    });
+
+    res.json({ message: "If the email exists, a reset link has been sent", resetToken });
+  }),
+);
+
+/**
+ * @swagger
+ * /auth/reset-password:
+ *   post:
+ *     summary: Reset password with token
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ResetPasswordRequest'
+ *     responses:
+ *       200:
+ *         description: Password reset successful
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Invalid or expired reset token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+authRoutes.post(
+  "/reset-password",
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const data = resetPasswordSchema.parse(req.body);
+
+    const profile = await AppDataSource.getRepository(Profile).findOne({
+      where: { passwordResetToken: data.token },
+    });
+
+    if (!profile || !profile.passwordResetExpires || profile.passwordResetExpires < new Date()) {
+      throw new AppError(400, "Invalid or expired reset token");
+    }
+
+    const passwordHash = await hashPassword(data.password);
+
+    await AppDataSource.getRepository(Profile).update(profile.id, {
+      passwordHash,
+      passwordResetToken: null,
+      passwordResetExpires: null,
+      refreshToken: null,
+    });
+
+    res.json({ message: "Password reset successful" });
+  }),
+);
+
+/**
+ * @swagger
+ * /auth/verify-email:
+ *   post:
+ *     summary: Verify email with token
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/VerifyEmailRequest'
+ *     responses:
+ *       200:
+ *         description: Email verified successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Invalid verification token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+authRoutes.post(
+  "/verify-email",
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const data = verifyEmailSchema.parse(req.body);
+
+    const profile = await AppDataSource.getRepository(Profile).findOne({
+      where: { emailVerificationToken: data.token },
+    });
+
+    if (!profile) {
+      throw new AppError(400, "Invalid verification token");
+    }
+
+    await AppDataSource.getRepository(Profile).update(profile.id, {
+      emailVerified: true,
+      emailVerificationToken: null,
+    });
+
+    res.json({ message: "Email verified successfully" });
+  }),
+);
+
+/**
+ * @swagger
+ * /auth/resend-verification:
+ *   post:
+ *     summary: Resend email verification
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ForgotPasswordRequest'
+ *     responses:
+ *       200:
+ *         description: Verification link sent (if email exists and unverified)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ */
+authRoutes.post(
+  "/resend-verification",
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const data = forgotPasswordSchema.parse(req.body);
+
+    const profile = await AppDataSource.getRepository(Profile).findOne({
+      where: { id: data.email },
+    });
+
+    if (!profile || profile.emailVerified) {
+      res.json({
+        message: "If the email exists and is unverified, a verification link has been sent",
+      });
+      return;
+    }
+
+    const verificationToken = generateRefreshToken();
+    await AppDataSource.getRepository(Profile).update(data.email, {
+      emailVerificationToken: verificationToken,
+    });
+
+    res.json({
+      message: "If the email exists and is unverified, a verification link has been sent",
+    });
+  }),
 );

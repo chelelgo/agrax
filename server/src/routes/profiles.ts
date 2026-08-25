@@ -30,7 +30,7 @@ profileRoutes.get(
     }
 
     res.json(profile);
-  })
+  }),
 );
 
 // Update profile
@@ -66,7 +66,7 @@ profileRoutes.patch(
     await profileRepo.save(profile);
 
     res.json(profile);
-  })
+  }),
 );
 
 // Get all profiles in organization (for members)
@@ -104,5 +104,5 @@ profileRoutes.get(
     }));
 
     res.json(result);
-  })
+  }),
 );
