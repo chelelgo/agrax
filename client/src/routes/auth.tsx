@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { api, setAuthToken } from "@/lib/api";
+import { api, setAuthToken, setRefreshToken } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,8 +60,9 @@ function AuthPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const { token } = await api.auth.login({ email, password });
-      setAuthToken(token);
+      const { accessToken, refreshToken } = await api.auth.login({ email, password });
+      setAuthToken(accessToken);
+      setRefreshToken(refreshToken);
       toast.success("Welcome back to Agrax");
       router.invalidate();
       navigate({ to: "/dashboard" });
@@ -78,12 +79,13 @@ function AuthPage() {
     if (selectedModules.length === 0) return toast.error("Pick at least one module to enable");
     setLoading(true);
     try {
-      const { token } = await api.auth.register({
+      const { accessToken, refreshToken } = await api.auth.register({
         email,
         password,
         fullName: fullName || undefined,
       });
-      setAuthToken(token);
+      setAuthToken(accessToken);
+      setRefreshToken(refreshToken);
       toast.success("Farm created — check your inbox to confirm your email.");
       setTab("signin");
     } catch (error: any) {
