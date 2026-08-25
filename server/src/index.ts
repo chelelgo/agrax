@@ -6,7 +6,15 @@ import * as dotenv from "dotenv";
 import { createServer } from "http";
 
 import { AppDataSource, initializeDatabase } from "./config/data-source.js";
-import { errorHandler, authMiddleware, authRateLimit, userRateLimit, requestLogger, logError, logger } from "./middleware/index.js";
+import {
+  errorHandler,
+  authMiddleware,
+  authRateLimit,
+  userRateLimit,
+  requestLogger,
+  logError,
+  logger,
+} from "./middleware/index.js";
 import { organizationRoutes } from "./routes/organizations.js";
 import { profileRoutes } from "./routes/profiles.js";
 import { authRoutes } from "./routes/auth.js";
@@ -29,10 +37,12 @@ setupSwagger(app);
 
 // Security middleware
 app.use(helmet());
-app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173",
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    credentials: true,
+  }),
+);
 
 // Request logging
 app.use(requestLogger);
@@ -75,10 +85,10 @@ app.use((req, res) => {
 async function startServer() {
   try {
     await initializeDatabase();
-    
+
     initializeWorkers();
     await scheduleCleanupJobs();
-    
+
     httpServer.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       console.log(`Environment: ${process.env.NODE_ENV || "development"}`);

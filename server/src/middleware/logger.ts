@@ -6,7 +6,7 @@ import { asyncHandler } from "./errorHandler.js";
 const logFormat = winston.format.combine(
   winston.format.timestamp(),
   winston.format.errors({ stack: true }),
-  winston.format.json()
+  winston.format.json(),
 );
 
 export const logger = winston.createLogger({
@@ -15,10 +15,7 @@ export const logger = winston.createLogger({
   defaultMeta: { service: "agrax-api" },
   transports: [
     new winston.transports.Console({
-      format: winston.format.combine(
-        winston.format.colorize(),
-        winston.format.simple()
-      ),
+      format: winston.format.combine(winston.format.colorize(), winston.format.simple()),
     }),
   ],
 });
@@ -33,7 +30,7 @@ export const requestLogger = morgan(
   {
     stream: { write: (message) => logger.info(message.trim()) },
     skip: (req) => req.url === "/health",
-  }
+  },
 );
 
 export function logRequest(req: Request, res: Response, next: NextFunction) {
@@ -77,7 +74,7 @@ export async function auditLog(
   entityId: string,
   userId: string,
   organizationId: string | null,
-  changes?: Record<string, unknown>
+  changes?: Record<string, unknown>,
 ) {
   logger.info("Audit log", {
     action,

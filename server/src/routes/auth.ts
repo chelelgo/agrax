@@ -69,7 +69,10 @@ async function verifyPassword(password: string, hash: string): Promise<boolean> 
   return bcrypt.compare(password, hash);
 }
 
-function generateTokens(userId: string, email: string): { accessToken: string; refreshToken: string } {
+function generateTokens(
+  userId: string,
+  email: string,
+): { accessToken: string; refreshToken: string } {
   const accessToken = generateToken(userId, email);
   const refreshToken = generateRefreshToken();
   return { accessToken, refreshToken };
@@ -122,7 +125,10 @@ authRoutes.post(
     }
 
     const displayName = data.fullName || data.email.split("@")[0];
-    const slug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString(36).slice(-8);
+    const slug =
+      displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-") +
+      "-" +
+      Date.now().toString(36).slice(-8);
 
     const orgRepo = AppDataSource.getRepository(Organization);
     const organization = orgRepo.create({
@@ -175,7 +181,7 @@ authRoutes.post(
       accessToken,
       refreshToken,
     });
-  })
+  }),
 );
 
 /**
@@ -243,7 +249,7 @@ authRoutes.post(
       accessToken,
       refreshToken,
     });
-  })
+  }),
 );
 
 /**
@@ -292,10 +298,12 @@ authRoutes.post(
 
     const { accessToken, refreshToken: newRefreshToken } = generateTokens(profile.id, profile.id);
 
-    await AppDataSource.getRepository(Profile).update(profile.id, { refreshToken: newRefreshToken });
+    await AppDataSource.getRepository(Profile).update(profile.id, {
+      refreshToken: newRefreshToken,
+    });
 
     res.json({ accessToken, refreshToken: newRefreshToken });
-  })
+  }),
 );
 
 /**
@@ -328,11 +336,11 @@ authRoutes.post(
 
     await AppDataSource.getRepository(Profile).update(
       { refreshToken: data.refreshToken },
-      { refreshToken: null }
+      { refreshToken: null },
     );
 
     res.json({ message: "Logged out successfully" });
-  })
+  }),
 );
 
 /**
@@ -372,7 +380,7 @@ authRoutes.get(
         activeOrganizationId: req.user!.activeOrganizationId,
       },
     });
-  })
+  }),
 );
 
 /**
@@ -454,7 +462,7 @@ authRoutes.patch(
     await profileRepo.save(profile);
 
     res.json(profile);
-  })
+  }),
 );
 
 /**
@@ -506,7 +514,7 @@ authRoutes.post(
     });
 
     res.json({ message: "If the email exists, a reset link has been sent", resetToken });
-  })
+  }),
 );
 
 /**
@@ -561,7 +569,7 @@ authRoutes.post(
     });
 
     res.json({ message: "Password reset successful" });
-  })
+  }),
 );
 
 /**
@@ -612,7 +620,7 @@ authRoutes.post(
     });
 
     res.json({ message: "Email verified successfully" });
-  })
+  }),
 );
 
 /**
@@ -648,7 +656,9 @@ authRoutes.post(
     });
 
     if (!profile || profile.emailVerified) {
-      res.json({ message: "If the email exists and is unverified, a verification link has been sent" });
+      res.json({
+        message: "If the email exists and is unverified, a verification link has been sent",
+      });
       return;
     }
 
@@ -657,6 +667,8 @@ authRoutes.post(
       emailVerificationToken: verificationToken,
     });
 
-    res.json({ message: "If the email exists and is unverified, a verification link has been sent" });
-  })
+    res.json({
+      message: "If the email exists and is unverified, a verification link has been sent",
+    });
+  }),
 );

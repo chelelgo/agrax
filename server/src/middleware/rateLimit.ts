@@ -27,7 +27,12 @@ const uploadRateLimiter = new RateLimiterRedis({
   blockDuration: 60,
 });
 
-function handleRateLimitRejection(rejRes: RateLimiterRes, res: Response, errorMessage: string, defaultMessage: string) {
+function handleRateLimitRejection(
+  rejRes: RateLimiterRes,
+  res: Response,
+  errorMessage: string,
+  defaultMessage: string,
+) {
   const retrySecs = Math.round(rejRes.msBeforeNext / 1000) || 1;
   res.set("Retry-After", String(retrySecs));
   res.status(429).json({
@@ -46,7 +51,12 @@ export function userRateLimit() {
       await userRateLimiter.consume(key);
       next();
     } catch (rejRes) {
-      handleRateLimitRejection(rejRes as RateLimiterRes, res, "Too many requests", "Rate limit exceeded.");
+      handleRateLimitRejection(
+        rejRes as RateLimiterRes,
+        res,
+        "Too many requests",
+        "Rate limit exceeded.",
+      );
     }
   });
 }
@@ -59,7 +69,12 @@ export function authRateLimit() {
       await authRateLimiter.consume(key);
       next();
     } catch (rejRes) {
-      handleRateLimitRejection(rejRes as RateLimiterRes, res, "Too many authentication attempts", "Too many login attempts.");
+      handleRateLimitRejection(
+        rejRes as RateLimiterRes,
+        res,
+        "Too many authentication attempts",
+        "Too many login attempts.",
+      );
     }
   });
 }
@@ -73,7 +88,12 @@ export function uploadRateLimit() {
       await uploadRateLimiter.consume(key);
       next();
     } catch (rejRes) {
-      handleRateLimitRejection(rejRes as RateLimiterRes, res, "Upload rate limit exceeded", "Too many uploads.");
+      handleRateLimitRejection(
+        rejRes as RateLimiterRes,
+        res,
+        "Upload rate limit exceeded",
+        "Too many uploads.",
+      );
     }
   });
 }

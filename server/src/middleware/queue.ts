@@ -45,7 +45,11 @@ export const emailQueue = new Queue<JobData>("emails", {
   },
 });
 
-export async function addJob(queueName: "jobs" | "emails", data: JobData, options?: { delay?: number; priority?: number }) {
+export async function addJob(
+  queueName: "jobs" | "emails",
+  data: JobData,
+  options?: { delay?: number; priority?: number },
+) {
   const queue = queueName === "jobs" ? jobQueue : emailQueue;
   return queue.add(data.type, data, options);
 }
@@ -57,7 +61,7 @@ export async function addEmailJob(data: JobData, options?: { delay?: number }) {
 export function createWorker<T extends JobData>(
   queueName: "jobs" | "emails",
   processor: (job: Job<T>) => Promise<void>,
-  options?: { concurrency?: number }
+  options?: { concurrency?: number },
 ) {
   const queue = queueName === "jobs" ? jobQueue : emailQueue;
   return new Worker<T>(queueName, processor, {

@@ -8,7 +8,7 @@ export class AddPasswordHashToProfiles1724900000000 implements MigrationInterfac
         name: "password_hash",
         type: "text",
         isNullable: true,
-      })
+      }),
     );
 
     await queryRunner.addColumn(
@@ -18,7 +18,7 @@ export class AddPasswordHashToProfiles1724900000000 implements MigrationInterfac
         type: "boolean",
         default: false,
         isNullable: false,
-      })
+      }),
     );
 
     await queryRunner.addColumn(
@@ -27,7 +27,7 @@ export class AddPasswordHashToProfiles1724900000000 implements MigrationInterfac
         name: "email_verification_token",
         type: "text",
         isNullable: true,
-      })
+      }),
     );
 
     await queryRunner.addColumn(
@@ -36,7 +36,7 @@ export class AddPasswordHashToProfiles1724900000000 implements MigrationInterfac
         name: "password_reset_token",
         type: "text",
         isNullable: true,
-      })
+      }),
     );
 
     await queryRunner.addColumn(
@@ -45,7 +45,7 @@ export class AddPasswordHashToProfiles1724900000000 implements MigrationInterfac
         name: "password_reset_expires",
         type: "timestamptz",
         isNullable: true,
-      })
+      }),
     );
 
     await queryRunner.addColumn(
@@ -54,7 +54,7 @@ export class AddPasswordHashToProfiles1724900000000 implements MigrationInterfac
         name: "refresh_token",
         type: "text",
         isNullable: true,
-      })
+      }),
     );
   }
 

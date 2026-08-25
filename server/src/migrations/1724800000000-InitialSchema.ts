@@ -1,4 +1,11 @@
-import { MigrationInterface, QueryRunner, Table, TableForeignKey, TableIndex, TableUnique } from "typeorm";
+import {
+  MigrationInterface,
+  QueryRunner,
+  Table,
+  TableForeignKey,
+  TableIndex,
+  TableUnique,
+} from "typeorm";
 
 export class InitialSchema1724800000000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -13,7 +20,13 @@ export class InitialSchema1724800000000 implements MigrationInterface {
       new Table({
         name: "organizations",
         columns: [
-          { name: "id", type: "uuid", isPrimary: true, generationStrategy: "uuid", default: "gen_random_uuid()" },
+          {
+            name: "id",
+            type: "uuid",
+            isPrimary: true,
+            generationStrategy: "uuid",
+            default: "gen_random_uuid()",
+          },
           { name: "name", type: "text", isNullable: false },
           { name: "slug", type: "text", isNullable: false, isUnique: true },
           { name: "country", type: "text", isNullable: true },
@@ -25,7 +38,7 @@ export class InitialSchema1724800000000 implements MigrationInterface {
           { name: "updated_at", type: "timestamptz", default: "now()", isNullable: false },
         ],
       }),
-      true
+      true,
     );
 
     // Create profiles table
@@ -42,7 +55,7 @@ export class InitialSchema1724800000000 implements MigrationInterface {
           { name: "updated_at", type: "timestamptz", default: "now()", isNullable: false },
         ],
       }),
-      true
+      true,
     );
 
     // Create organization_members table
@@ -50,7 +63,13 @@ export class InitialSchema1724800000000 implements MigrationInterface {
       new Table({
         name: "organization_members",
         columns: [
-          { name: "id", type: "uuid", isPrimary: true, generationStrategy: "uuid", default: "gen_random_uuid()" },
+          {
+            name: "id",
+            type: "uuid",
+            isPrimary: true,
+            generationStrategy: "uuid",
+            default: "gen_random_uuid()",
+          },
           { name: "organization_id", type: "uuid", isNullable: false },
           { name: "user_id", type: "uuid", isNullable: false },
           { name: "role", type: "org_role", default: "'worker'", isNullable: false },
@@ -58,7 +77,7 @@ export class InitialSchema1724800000000 implements MigrationInterface {
           { name: "created_at", type: "timestamptz", default: "now()", isNullable: false },
         ],
       }),
-      true
+      true,
     );
 
     // Create user_roles table
@@ -66,13 +85,19 @@ export class InitialSchema1724800000000 implements MigrationInterface {
       new Table({
         name: "user_roles",
         columns: [
-          { name: "id", type: "uuid", isPrimary: true, generationStrategy: "uuid", default: "gen_random_uuid()" },
+          {
+            name: "id",
+            type: "uuid",
+            isPrimary: true,
+            generationStrategy: "uuid",
+            default: "gen_random_uuid()",
+          },
           { name: "user_id", type: "uuid", isNullable: false },
           { name: "role", type: "app_role", isNullable: false },
           { name: "created_at", type: "timestamptz", default: "now()", isNullable: false },
         ],
       }),
-      true
+      true,
     );
 
     // Add foreign keys
@@ -83,7 +108,7 @@ export class InitialSchema1724800000000 implements MigrationInterface {
         referencedColumnNames: ["id"],
         referencedTableName: "organizations",
         onDelete: "SET NULL",
-      })
+      }),
     );
 
     await queryRunner.createForeignKey(
@@ -93,7 +118,7 @@ export class InitialSchema1724800000000 implements MigrationInterface {
         referencedColumnNames: ["id"],
         referencedTableName: "organizations",
         onDelete: "CASCADE",
-      })
+      }),
     );
 
     // Add unique constraints
@@ -102,20 +127,20 @@ export class InitialSchema1724800000000 implements MigrationInterface {
       new TableUnique({
         name: "uq_org_members_org_user",
         columnNames: ["organization_id", "user_id"],
-      })
+      }),
     );
     await queryRunner.createUniqueConstraint(
       "user_roles",
       new TableUnique({
         name: "uq_user_roles_user_role",
         columnNames: ["user_id", "role"],
-      })
+      }),
     );
 
     // Add indexes
     await queryRunner.createIndex(
       "organization_members",
-      new TableIndex({ name: "idx_org_members_user_id", columnNames: ["user_id"] })
+      new TableIndex({ name: "idx_org_members_user_id", columnNames: ["user_id"] }),
     );
 
     // Create updated_at trigger function
@@ -135,7 +160,9 @@ export class InitialSchema1724800000000 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`DROP TRIGGER IF EXISTS trg_organizations_updated_at ON public.organizations;`);
+    await queryRunner.query(
+      `DROP TRIGGER IF EXISTS trg_organizations_updated_at ON public.organizations;`,
+    );
     await queryRunner.query(`DROP TRIGGER IF EXISTS trg_profiles_updated_at ON public.profiles;`);
     await queryRunner.query(`DROP FUNCTION IF EXISTS public.set_updated_at();`);
 

@@ -6,7 +6,7 @@ export class AppError extends Error {
   constructor(
     public statusCode: number,
     public message: string,
-    public details?: unknown
+    public details?: unknown,
   ) {
     super(message);
     Object.setPrototypeOf(this, AppError.prototype);
@@ -50,7 +50,9 @@ export function errorHandler(err: Error, req: Request, res: Response, next: Next
   });
 }
 
-export function asyncHandler(fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>) {
+export function asyncHandler(
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>,
+) {
   return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(fn(req, res, next)).catch(next);
   };

@@ -28,7 +28,7 @@ export const upload: Multer = multer({
 
 export async function uploadToCloudinary(
   file: Express.Multer.File,
-  folder: string = "agrax"
+  folder: string = "agrax",
 ): Promise<{ url: string; publicId: string }> {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
@@ -45,7 +45,7 @@ export async function uploadToCloudinary(
             publicId: result.public_id,
           });
         }
-      }
+      },
     );
     uploadStream.end(file.buffer);
   });

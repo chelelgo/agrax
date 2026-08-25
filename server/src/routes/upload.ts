@@ -1,7 +1,17 @@
 import { Router, Response } from "express";
 import { z } from "zod";
-import { asyncHandler, AppError, AuthenticatedRequest, authMiddleware } from "../middleware/index.js";
-import { upload, uploadToCloudinary, deleteFromCloudinary, handleUploadError } from "../middleware/upload.js";
+import {
+  asyncHandler,
+  AppError,
+  AuthenticatedRequest,
+  authMiddleware,
+} from "../middleware/index.js";
+import {
+  upload,
+  uploadToCloudinary,
+  deleteFromCloudinary,
+  handleUploadError,
+} from "../middleware/upload.js";
 
 export const uploadRoutes = Router();
 
@@ -32,7 +42,7 @@ uploadRoutes.post(
       mimeType: req.file.mimetype,
       size: req.file.size,
     });
-  })
+  }),
 );
 
 uploadRoutes.post(
@@ -48,7 +58,7 @@ uploadRoutes.post(
     const folder = data.folder || `agrax/${req.user!.activeOrganizationId || "default"}`;
 
     const results = await Promise.all(
-      (req.files as Express.Multer.File[]).map((file) => uploadToCloudinary(file, folder))
+      (req.files as Express.Multer.File[]).map((file) => uploadToCloudinary(file, folder)),
     );
 
     res.json(
@@ -58,9 +68,9 @@ uploadRoutes.post(
         originalName: (req.files as Express.Multer.File[])[index].originalname,
         mimeType: (req.files as Express.Multer.File[])[index].mimetype,
         size: (req.files as Express.Multer.File[])[index].size,
-      }))
+      })),
     );
-  })
+  }),
 );
 
 const deleteUploadSchema = z.object({
@@ -73,7 +83,7 @@ uploadRoutes.delete(
     const data = deleteUploadSchema.parse({ publicId: req.params.publicId });
     await deleteFromCloudinary(data.publicId);
     res.json({ message: "File deleted successfully" });
-  })
+  }),
 );
 
 export default uploadRoutes;

@@ -26,13 +26,32 @@ async function sendEmailJob(job: Job<JobData>) {
 }
 
 async function organizationNotificationJob(job: Job<JobData>) {
-  const { organizationId, type, title, message, data } = job.data.payload as unknown as OrganizationNotificationPayload;
-  emitToOrganization(organizationId, "notification", { type, title, message, data, timestamp: new Date().toISOString() });
+  const { organizationId, type, title, message, data } = job.data
+    .payload as unknown as OrganizationNotificationPayload;
+  emitToOrganization(organizationId, "notification", {
+    type,
+    title,
+    message,
+    data,
+    timestamp: new Date().toISOString(),
+  });
 }
 
 async function userNotificationJob(job: Job<JobData>) {
-  const { userId, type, title, message, data } = job.data.payload as unknown as { userId: string; type: string; title: string; message: string; data?: Record<string, unknown> };
-  emitToUser(userId, "notification", { type, title, message, data, timestamp: new Date().toISOString() });
+  const { userId, type, title, message, data } = job.data.payload as unknown as {
+    userId: string;
+    type: string;
+    title: string;
+    message: string;
+    data?: Record<string, unknown>;
+  };
+  emitToUser(userId, "notification", {
+    type,
+    title,
+    message,
+    data,
+    timestamp: new Date().toISOString(),
+  });
 }
 
 async function cleanupExpiredTokensJob() {
@@ -59,28 +78,40 @@ async function cleanupUnverifiedUsersJob() {
 
 export function initializeWorkers() {
   createWorker<JobData>("emails", sendEmailJob, { concurrency: 3 });
-  createWorker<JobData>("jobs", async (job) => {
-    switch (job.data.type) {
-      case "organization-notification":
-        return organizationNotificationJob(job);
-      case "user-notification":
-        return userNotificationJob(job);
-      default:
-        console.warn(`Unknown job type: ${job.data.type}`);
-    }
-  }, { concurrency: 5 });
+  createWorker<JobData>(
+    "jobs",
+    async (job) => {
+      switch (job.data.type) {
+        case "organization-notification":
+          return organizationNotificationJob(job);
+        case "user-notification":
+          return userNotificationJob(job);
+        default:
+          console.warn(`Unknown job type: ${job.data.type}`);
+      }
+    },
+    { concurrency: 5 },
+  );
 }
 
 export async function scheduleCleanupJobs() {
-  await addJob("jobs", {
-    type: "cleanup-expired-tokens",
-    payload: {},
-  }, { delay: 0 } as any);
+  await addJob(
+    "jobs",
+    {
+      type: "cleanup-expired-tokens",
+      payload: {},
+    },
+    { delay: 0 } as any,
+  );
 
-  await addJob("jobs", {
-    type: "cleanup-unverified-users",
-    payload: {},
-  }, { delay: 0 } as any);
+  await addJob(
+    "jobs",
+    {
+      type: "cleanup-unverified-users",
+      payload: {},
+    },
+    { delay: 0 } as any,
+  );
 }
 
 export { addJob, closeQueues };

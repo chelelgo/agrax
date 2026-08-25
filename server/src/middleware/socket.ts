@@ -22,8 +22,9 @@ export function initializeSocketIO(httpServer: HTTPServer): SocketIOServer {
 
   io.use(async (socket: AuthenticatedSocket, next) => {
     try {
-      const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.split(" ")[1];
-      
+      const token =
+        socket.handshake.auth.token || socket.handshake.headers.authorization?.split(" ")[1];
+
       if (!token) {
         return next(new Error("Authentication required"));
       }
@@ -119,7 +120,12 @@ export function emitToOrganization(organizationId: string, event: string, data: 
   global.io?.to(`org:${organizationId}`).emit(event, data);
 }
 
-export function emitToEntity(entityType: string, entityId: string, event: string, data: unknown): void {
+export function emitToEntity(
+  entityType: string,
+  entityId: string,
+  event: string,
+  data: unknown,
+): void {
   global.io?.to(`${entityType}:${entityId}`).emit(event, data);
 }
 
