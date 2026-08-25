@@ -6,6 +6,11 @@ import { OrganizationMember } from "../entities/OrganizationMember.js";
 import { UserRole } from "../entities/UserRole.js";
 import { AppRole, OrgRole } from "../entities/enums.js";
 
+export interface JwtPayload {
+  userId: string;
+  email: string;
+}
+
 export interface AuthenticatedRequest extends Request {
   user?: {
     id: string;
