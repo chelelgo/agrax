@@ -64,5 +64,36 @@
     "tsx": "^4.19.2",
     "typeorm-ts-node-commonjs": "^0.3.20",
     "typescript": "^5.7.2"
+  },
+  "jest": {
+    "preset": "ts-jest/presets/default-esm",
+    "testEnvironment": "node",
+    "roots": ["<rootDir>/src"],
+    "testMatch": ["**/*.test.ts"],
+    "moduleFileExtensions": ["ts", "js", "json"],
+    "collectCoverageFrom": [
+      "src/**/*.ts",
+      "!src/**/*.test.ts",
+      "!src/index.ts"
+    ],
+    "coverageDirectory": "coverage",
+    "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"],
+    "testTimeout": 10000,
+    "verbose": true,
+    "transform": {
+      "^.+\\.tsx?$": ["ts-jest", {
+        "useESM": true,
+        "tsconfig": "tsconfig.json"
+      }]
+    },
+    "moduleNameMapper": {
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    },
+    "extensionsToTreatAsEsm": [".ts", ".tsx"],
+    "globals": {
+      "ts-jest": {
+        "useESM": true
+      }
+    }
   }
 }
