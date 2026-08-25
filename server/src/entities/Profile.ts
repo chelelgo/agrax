@@ -6,7 +6,6 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
-  OneToOne,
 } from "typeorm";
 import { Organization } from "./Organization.js";
 
@@ -26,6 +25,24 @@ export class Profile {
 
   @Column({ type: "uuid", nullable: true })
   declare activeOrganizationId: string | null;
+
+  @Column({ type: "text", nullable: true, name: "password_hash" })
+  declare passwordHash: string | null;
+
+  @Column({ type: "boolean", default: false, name: "email_verified" })
+  declare emailVerified: boolean;
+
+  @Column({ type: "text", nullable: true, name: "email_verification_token" })
+  declare emailVerificationToken: string | null;
+
+  @Column({ type: "text", nullable: true, name: "password_reset_token" })
+  declare passwordResetToken: string | null;
+
+  @Column({ type: "timestamptz", nullable: true, name: "password_reset_expires" })
+  declare passwordResetExpires: Date | null;
+
+  @Column({ type: "text", nullable: true, name: "refresh_token" })
+  declare refreshToken: string | null;
 
   @CreateDateColumn({ type: "timestamptz" })
   declare createdAt: Date;
