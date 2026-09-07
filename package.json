@@ -4,7 +4,7 @@
   "type": "module",
   "workspaces": ["client", "server"],
   "scripts": {
-    "dev": "client/node_modules/.bin/vite dev",
+    "dev": "cd client && ./node_modules/.bin/vite dev",
     "build": "npm run build --workspaces",
     "build:dev": "npm run build:dev --workspace=client",
     "typecheck": "npm run typecheck --workspace=client",
