@@ -20,7 +20,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const bulkRoutes = Router();
+export const bulkRoutes: Router = Router();
 
 const MAX_ROWS = 1000;
 

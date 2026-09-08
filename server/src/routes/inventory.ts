@@ -12,7 +12,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const inventoryRoutes = Router();
+export const inventoryRoutes: Router = Router();
 
 const createInventoryItemSchema = z.object({
   name: z.string().min(1).max(200),

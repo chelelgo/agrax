@@ -66,6 +66,50 @@ describe("loadEmailConfig", () => {
   });
 });
 
+describe("values pasted from a .env file into a dashboard", () => {
+  // Render and similar store raw values, so copied quotes end up in the value.
+  const quoted = {
+    SMTP_HOST: '"smtp.gmail.com"',
+    SMTP_PORT: '"587"',
+    SMTP_USER: '"me@gmail.com"',
+    SMTP_PASSWORD: '"abcd efgh ijkl mnop"',
+  };
+
+  it("strips surrounding double quotes", () => {
+    const config = loadEmailConfig(quoted);
+    expect(config.smtp).toMatchObject({
+      host: "smtp.gmail.com",
+      port: 587,
+      user: "me@gmail.com",
+      password: "abcd efgh ijkl mnop",
+    });
+  });
+
+  it("strips single quotes too", () => {
+    expect(loadEmailConfig({ SMTP_HOST: "'smtp.gmail.com'" }).smtp?.host).toBe("smtp.gmail.com");
+  });
+
+  it("keeps a quoted sender well formed", () => {
+    expect(loadEmailConfig(quoted).from).toBe("Agrax <me@gmail.com>");
+    expect(
+      loadEmailConfig({ ...quoted, EMAIL_FROM: '"Agrax <me@gmail.com>"' }).from,
+    ).toBe("Agrax <me@gmail.com>");
+  });
+
+  it("does not strip quotes that are part of the value", () => {
+    // Only a matching surrounding pair is removed.
+    expect(loadEmailConfig({ SMTP_HOST: 'smtp."odd".com' }).smtp?.host).toBe('smtp."odd".com');
+  });
+
+  it("treats a quoted empty string as unset", () => {
+    expect(loadEmailConfig({ SMTP_HOST: '""' }).driver).toBe("console");
+  });
+
+  it("trims stray whitespace", () => {
+    expect(loadEmailConfig({ SMTP_HOST: "  smtp.gmail.com  " }).smtp?.host).toBe("smtp.gmail.com");
+  });
+});
+
 describe("Gmail / app-password setup", () => {
   const gmail = {
     SMTP_HOST: "smtp.gmail.com",

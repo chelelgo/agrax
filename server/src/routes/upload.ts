@@ -13,7 +13,7 @@ import {
   handleUploadError,
 } from "../middleware/upload.js";
 
-export const uploadRoutes = Router();
+export const uploadRoutes: Router = Router();
 
 uploadRoutes.use(authMiddleware);
 

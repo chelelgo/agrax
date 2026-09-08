@@ -6,7 +6,7 @@ import { Organization } from "../entities/Organization.js";
 import { OrganizationMember } from "../entities/OrganizationMember.js";
 import { AuthenticatedRequest, asyncHandler, AppError } from "../middleware/index.js";
 
-export const profileRoutes = Router();
+export const profileRoutes: Router = Router();
 
 const updateProfileSchema = z.object({
   fullName: z.string().min(1).max(100).optional(),

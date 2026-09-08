@@ -11,7 +11,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const farmRoutes = Router();
+export const farmRoutes: Router = Router();
 
 const createFarmSchema = z.object({
   name: z.string().min(1).max(100),

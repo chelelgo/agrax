@@ -15,7 +15,7 @@ import {
 import crypto from "crypto";
 import { queueInvitationEmail } from "../services/email/index.js";
 
-export const memberRoutes = Router();
+export const memberRoutes: Router = Router();
 
 const inviteMemberSchema = z.object({
   email: z.string().email(),

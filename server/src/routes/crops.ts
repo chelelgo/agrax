@@ -11,7 +11,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const cropRoutes = Router();
+export const cropRoutes: Router = Router();
 
 const createCropVarietySchema = z.object({
   name: z.string().min(1).max(100),

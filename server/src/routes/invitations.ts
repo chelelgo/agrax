@@ -10,7 +10,7 @@ import {
   authMiddleware,
 } from "../middleware/index.js";
 
-export const invitationRoutes = Router();
+export const invitationRoutes: Router = Router();
 
 /**
  * Loads a pending, unexpired invitation by token, marking it expired if its

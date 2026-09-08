@@ -11,7 +11,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const marketplaceRoutes = Router();
+export const marketplaceRoutes: Router = Router();
 
 const READ_ROLES = [
   OrgRole.OWNER,

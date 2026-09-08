@@ -23,7 +23,7 @@ import {
   isConsoleDriver,
 } from "../services/email/index.js";
 
-export const authRoutes = Router();
+export const authRoutes: Router = Router();
 
 const loginSchema = z.object({
   email: z.string().email(),

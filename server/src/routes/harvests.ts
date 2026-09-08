@@ -12,7 +12,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const harvestRoutes = Router();
+export const harvestRoutes: Router = Router();
 
 const createHarvestSchema = z.object({
   cropCycleId: z.string().uuid(),

@@ -20,7 +20,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const exportRoutes = Router();
+export const exportRoutes: Router = Router();
 
 const READ_ROLES = [
   OrgRole.OWNER,

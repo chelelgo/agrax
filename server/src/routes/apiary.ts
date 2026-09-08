@@ -17,7 +17,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const apiaryRoutes = Router();
+export const apiaryRoutes: Router = Router();
 
 const READ_ROLES = [
   OrgRole.OWNER,

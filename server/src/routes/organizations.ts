@@ -12,7 +12,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const organizationRoutes = Router();
+export const organizationRoutes: Router = Router();
 
 const createOrgSchema = z.object({
   name: z.string().min(1).max(100),

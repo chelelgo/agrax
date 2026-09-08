@@ -11,7 +11,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const poultryRoutes = Router();
+export const poultryRoutes: Router = Router();
 
 const READ_ROLES = [
   OrgRole.OWNER,

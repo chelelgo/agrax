@@ -11,7 +11,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const livestockRoutes = Router();
+export const livestockRoutes: Router = Router();
 
 const createLivestockBreedSchema = z.object({
   name: z.string().min(1).max(100),

@@ -27,6 +27,19 @@ export interface EmailConfig {
   smtp?: SmtpSettings;
 }
 
+/**
+ * Trims whitespace and strips one layer of surrounding quotes.
+ *
+ * Dashboards such as Render store raw values, so a value copied from a .env
+ * file keeps its quotes and the host becomes `"smtp.gmail.com"` — which fails
+ * DNS lookup with a confusing error.
+ */
+function clean(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = value.trim().replace(/^(['"])([\s\S]*)\1$/, "$2").trim();
+  return trimmed === "" ? undefined : trimmed;
+}
+
 function bool(value: string | undefined, fallback: boolean): boolean {
   if (value === undefined || value === "") return fallback;
   return value === "true" || value === "1" || value === "yes";
@@ -51,23 +64,23 @@ export function isMailboxBound(host: string): boolean {
 }
 
 export function loadEmailConfig(env: NodeJS.ProcessEnv = process.env): EmailConfig {
-  const appUrl = (env.FRONTEND_URL || "http://localhost:5173").replace(/\/+$/, "");
-  const replyTo = env.EMAIL_REPLY_TO || undefined;
+  const appUrl = (clean(env.FRONTEND_URL) || "http://localhost:5173").replace(/\/+$/, "");
+  const replyTo = clean(env.EMAIL_REPLY_TO);
 
-  const host = env.SMTP_HOST?.trim();
+  const host = clean(env.SMTP_HOST);
   if (!host) {
-    const from = env.EMAIL_FROM || "Agrax <no-reply@agrax.local>";
+    const from = clean(env.EMAIL_FROM) || "Agrax <no-reply@agrax.local>";
     return { driver: "console", from, replyTo, appUrl };
   }
 
-  const user = env.SMTP_USER || undefined;
+  const user = clean(env.SMTP_USER);
 
   // Without a domain of your own, the sender must be the authenticated
   // mailbox. Defaulting to SMTP_USER means a Gmail/app-password setup works
   // without also having to set EMAIL_FROM.
-  const from = env.EMAIL_FROM || (user ? `Agrax <${user}>` : "Agrax <no-reply@agrax.local>");
+  const from = clean(env.EMAIL_FROM) || (user ? `Agrax <${user}>` : "Agrax <no-reply@agrax.local>");
 
-  const port = Number(env.SMTP_PORT ?? 587);
+  const port = Number(clean(env.SMTP_PORT) ?? 587);
 
   return {
     driver: "smtp",
@@ -77,9 +90,9 @@ export function loadEmailConfig(env: NodeJS.ProcessEnv = process.env): EmailConf
     smtp: {
       host,
       port: Number.isFinite(port) ? port : 587,
-      secure: bool(env.SMTP_SECURE, port === 465),
+      secure: bool(clean(env.SMTP_SECURE), port === 465),
       user,
-      password: env.SMTP_PASSWORD || undefined,
+      password: clean(env.SMTP_PASSWORD),
     },
   };
 }

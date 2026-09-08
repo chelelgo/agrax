@@ -22,7 +22,7 @@ import {
   AppError,
 } from "../middleware/index.js";
 
-export const financeRoutes = Router();
+export const financeRoutes: Router = Router();
 
 const READ_ROLES = [
   OrgRole.OWNER,
