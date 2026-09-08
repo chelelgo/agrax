@@ -19,7 +19,13 @@
       "@/*": ["src/*"]
     },
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
+    // Must stay false. It emits __metadata("design:type", Entity) which
+    // evaluates entity classes eagerly at module load; the entities import each
+    // other circularly, so the compiled ESM output dies with "Cannot access
+    // 'Organization' before initialization" and `node dist/index.js` never
+    // starts. TypeORM does not need it here: every @Column declares an explicit
+    // `type` and every relation uses the lazy `() => Entity` form.
+    "emitDecoratorMetadata": false,
     "types": ["node", "jest"],
     "verbatimModuleSyntax": false
   },

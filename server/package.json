@@ -15,7 +15,10 @@
     "format": "prettier --write .",
     "test": "jest --coverage --runInBand --forceExit",
     "test:watch": "jest --watch --runInBand",
-    "test:ci": "jest --ci --coverage --runInBand --forceExit"
+    "test:ci": "jest --ci --coverage --runInBand --forceExit",
+    "typeorm:prod": "node ./node_modules/typeorm/cli.js -d ./dist/config/data-source.js",
+    "migration:run:prod": "npm run typeorm:prod -- migration:run",
+    "start:migrate": "npm run migration:run:prod && npm run start"
   },
   "dependencies": {
     "@types/bcrypt": "^6.0.0",
