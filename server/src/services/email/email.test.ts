@@ -1,4 +1,4 @@
-import { loadEmailConfig, isConsoleDriver } from "./config.js";
+import { loadEmailConfig, isConsoleDriver, addressOf, isMailboxBound } from "./config.js";
 import {
   verifyEmailTemplate,
   passwordResetTemplate,
@@ -63,6 +63,60 @@ describe("loadEmailConfig", () => {
     expect(loadEmailConfig({ FRONTEND_URL: "https://app.agrax.test///" }).appUrl).toBe(
       "https://app.agrax.test",
     );
+  });
+});
+
+describe("Gmail / app-password setup", () => {
+  const gmail = {
+    SMTP_HOST: "smtp.gmail.com",
+    SMTP_PORT: "587",
+    SMTP_USER: "farmer@gmail.com",
+    SMTP_PASSWORD: "abcd efgh ijkl mnop",
+  };
+
+  it("uses STARTTLS on 587 with the app password as credentials", () => {
+    const config = loadEmailConfig(gmail);
+
+    expect(config.driver).toBe("smtp");
+    expect(config.smtp).toMatchObject({
+      host: "smtp.gmail.com",
+      port: 587,
+      secure: false,
+      user: "farmer@gmail.com",
+      password: "abcd efgh ijkl mnop",
+    });
+  });
+
+  it("defaults the sender to the authenticated mailbox", () => {
+    // Gmail only sends as the account, so EMAIL_FROM must not need setting.
+    expect(loadEmailConfig(gmail).from).toBe("Agrax <farmer@gmail.com>");
+  });
+
+  it("still honours an explicit EMAIL_FROM", () => {
+    const config = loadEmailConfig({ ...gmail, EMAIL_FROM: "Custom <other@example.com>" });
+    expect(config.from).toBe("Custom <other@example.com>");
+  });
+
+  it("keeps the placeholder sender when there is no SMTP user", () => {
+    const config = loadEmailConfig({ SMTP_HOST: "localhost", SMTP_PORT: "1025" });
+    expect(config.from).toBe("Agrax <no-reply@agrax.local>");
+  });
+
+  it("supports implicit TLS on 465", () => {
+    expect(loadEmailConfig({ ...gmail, SMTP_PORT: "465" }).smtp?.secure).toBe(true);
+  });
+
+  it("recognises providers that only send as the authenticated mailbox", () => {
+    expect(isMailboxBound("smtp.gmail.com")).toBe(true);
+    expect(isMailboxBound("smtp-mail.outlook.com")).toBe(true);
+    expect(isMailboxBound("smtp.mailgun.org")).toBe(false);
+    expect(isMailboxBound("smtp.resend.com")).toBe(false);
+  });
+
+  it("extracts the bare address from a display-name sender", () => {
+    expect(addressOf("Agrax <farmer@gmail.com>")).toBe("farmer@gmail.com");
+    expect(addressOf("farmer@gmail.com")).toBe("farmer@gmail.com");
+    expect(addressOf("Agrax <Farmer@Gmail.com>")).toBe("farmer@gmail.com");
   });
 });
 

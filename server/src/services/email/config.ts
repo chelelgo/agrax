@@ -32,15 +32,40 @@ function bool(value: string | undefined, fallback: boolean): boolean {
   return value === "true" || value === "1" || value === "yes";
 }
 
+/** Pulls the bare address out of `Name <addr@host>`, or returns the input. */
+export function addressOf(from: string): string {
+  const match = from.match(/<([^>]+)>/);
+  return (match ? match[1] : from).trim().toLowerCase();
+}
+
+/**
+ * Providers that authenticate a mailbox rather than a domain (Gmail, Outlook,
+ * Yahoo) refuse to send as an arbitrary address — they rewrite the From to the
+ * account, or reject outright.
+ */
+const MAILBOX_BOUND_HOSTS = ["gmail.com", "googlemail.com", "outlook.com", "office365.com", "yahoo.com"];
+
+export function isMailboxBound(host: string): boolean {
+  const h = host.toLowerCase();
+  return MAILBOX_BOUND_HOSTS.some((suffix) => h.endsWith(suffix));
+}
+
 export function loadEmailConfig(env: NodeJS.ProcessEnv = process.env): EmailConfig {
   const appUrl = (env.FRONTEND_URL || "http://localhost:5173").replace(/\/+$/, "");
-  const from = env.EMAIL_FROM || "Agrax <no-reply@agrax.local>";
   const replyTo = env.EMAIL_REPLY_TO || undefined;
 
   const host = env.SMTP_HOST?.trim();
   if (!host) {
+    const from = env.EMAIL_FROM || "Agrax <no-reply@agrax.local>";
     return { driver: "console", from, replyTo, appUrl };
   }
+
+  const user = env.SMTP_USER || undefined;
+
+  // Without a domain of your own, the sender must be the authenticated
+  // mailbox. Defaulting to SMTP_USER means a Gmail/app-password setup works
+  // without also having to set EMAIL_FROM.
+  const from = env.EMAIL_FROM || (user ? `Agrax <${user}>` : "Agrax <no-reply@agrax.local>");
 
   const port = Number(env.SMTP_PORT ?? 587);
 
@@ -53,7 +78,7 @@ export function loadEmailConfig(env: NodeJS.ProcessEnv = process.env): EmailConf
       host,
       port: Number.isFinite(port) ? port : 587,
       secure: bool(env.SMTP_SECURE, port === 465),
-      user: env.SMTP_USER || undefined,
+      user,
       password: env.SMTP_PASSWORD || undefined,
     },
   };

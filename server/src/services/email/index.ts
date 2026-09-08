@@ -1,7 +1,13 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { logger } from "../../middleware/logger.js";
 import { addEmailJob } from "../../middleware/queue.js";
-import { loadEmailConfig, isConsoleDriver, type EmailConfig } from "./config.js";
+import {
+  loadEmailConfig,
+  isConsoleDriver,
+  addressOf,
+  isMailboxBound,
+  type EmailConfig,
+} from "./config.js";
 import {
   verifyEmailTemplate,
   passwordResetTemplate,
@@ -32,8 +38,30 @@ let cachedTransport: Transporter | null = null;
 export function getEmailConfig(): EmailConfig {
   if (!cachedConfig) {
     cachedConfig = loadEmailConfig();
+    warnOnUnsendableFrom(cachedConfig);
   }
   return cachedConfig;
+}
+
+/**
+ * Gmail and friends authenticate a mailbox, not a domain. Sending as any other
+ * address gets silently rewritten to the account — mail appears to work while
+ * the From is not what was configured. Say so once, loudly.
+ */
+function warnOnUnsendableFrom(config: EmailConfig): void {
+  if (config.driver !== "smtp" || !config.smtp?.user) return;
+  if (!isMailboxBound(config.smtp.host)) return;
+
+  const from = addressOf(config.from);
+  const user = config.smtp.user.toLowerCase();
+
+  if (from !== user) {
+    logger.warn(
+      `EMAIL_FROM (${from}) is not the authenticated mailbox (${user}). ` +
+        `${config.smtp.host} will rewrite the sender to the account address. ` +
+        `Set EMAIL_FROM to that address, or use a provider with a verified domain.`,
+    );
+  }
 }
 
 /** Drops the cached config and transport. Used by tests that change env. */
