@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Unique } from
 import { AppRole } from "./enums.js";
 
 @Entity("user_roles")
-@Unique(["userId", "role"])
+@Unique("uq_user_roles_user_role", ["userId", "role"])
 export class UserRole {
   @PrimaryGeneratedColumn("uuid")
   declare id: string;
@@ -13,6 +13,7 @@ export class UserRole {
   @Column({
     type: "enum",
     enum: AppRole,
+    enumName: "app_role",
   })
   declare role: AppRole;
 

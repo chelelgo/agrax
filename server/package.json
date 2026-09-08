@@ -7,20 +7,21 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "typeorm": "typeorm-ts-node-commonjs",
+    "typeorm": "tsx ./node_modules/typeorm/cli.js -d ./src/config/data-source.ts",
     "migration:generate": "npm run typeorm -- migration:generate",
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "jest --coverage",
-    "test:watch": "jest --watch",
-    "test:ci": "jest --ci --coverage"
+    "test": "jest --coverage --runInBand --forceExit",
+    "test:watch": "jest --watch --runInBand",
+    "test:ci": "jest --ci --coverage --runInBand --forceExit"
   },
   "dependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/morgan": "^1.9.10",
     "@types/multer": "^2.2.0",
+    "@types/nodemailer": "^8.0.1",
     "@types/socket.io": "^3.0.1",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
@@ -37,6 +38,7 @@
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.11.0",
     "multer": "^2.2.0",
+    "nodemailer": "^10.0.1",
     "pg": "^8.11.5",
     "rate-limiter-flexible": "^11.2.0",
     "reflect-metadata": "^0.2.2",
@@ -64,6 +66,7 @@
     "prettier": "^3.3.3",
     "supertest": "^7.2.2",
     "ts-jest": "^29.4.12",
+    "ts-node": "^10.9.2",
     "tsx": "^4.19.2",
     "typeorm-ts-node-commonjs": "^0.3.20",
     "typescript": "^5.7.2",
@@ -72,32 +75,48 @@
   "jest": {
     "preset": "ts-jest/presets/default-esm",
     "testEnvironment": "node",
-    "roots": ["<rootDir>/src"],
-    "testMatch": ["**/*.test.ts"],
-    "moduleFileExtensions": ["ts", "js", "json"],
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testMatch": [
+      "**/*.test.ts"
+    ],
+    "moduleFileExtensions": [
+      "ts",
+      "js",
+      "json"
+    ],
     "collectCoverageFrom": [
       "src/**/*.ts",
       "!src/**/*.test.ts",
       "!src/index.ts"
     ],
     "coverageDirectory": "coverage",
-    "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"],
+    "setupFilesAfterEnv": [
+      "<rootDir>/jest.setup.ts"
+    ],
     "testTimeout": 10000,
     "verbose": true,
     "transform": {
-      "^.+\\.tsx?$": ["ts-jest", {
-        "useESM": true,
-        "tsconfig": "tsconfig.json"
-      }]
+      "^.+\\.tsx?$": [
+        "ts-jest",
+        {
+          "useESM": true,
+          "tsconfig": "tsconfig.test.json",
+          "diagnostics": {
+            "ignoreCodes": [
+              151002
+            ]
+          }
+        }
+      ]
     },
     "moduleNameMapper": {
       "^(\\.{1,2}/.*)\\.js$": "$1"
     },
-    "extensionsToTreatAsEsm": [".ts", ".tsx"],
-    "globals": {
-      "ts-jest": {
-        "useESM": true
-      }
-    }
+    "extensionsToTreatAsEsm": [
+      ".ts",
+      ".tsx"
+    ]
   }
 }

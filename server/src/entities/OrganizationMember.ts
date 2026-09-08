@@ -12,7 +12,7 @@ import { Organization } from "./Organization.js";
 import { OrgRole } from "./enums.js";
 
 @Entity("organization_members")
-@Unique(["organizationId", "userId"])
+@Unique("uq_org_members_org_user", ["organizationId", "userId"])
 @Index(["userId"])
 export class OrganizationMember {
   @PrimaryGeneratedColumn("uuid")
@@ -27,6 +27,7 @@ export class OrganizationMember {
   @Column({
     type: "enum",
     enum: OrgRole,
+    enumName: "org_role",
     default: OrgRole.WORKER,
   })
   declare role: OrgRole;

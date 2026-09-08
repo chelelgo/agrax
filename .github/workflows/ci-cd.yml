@@ -7,7 +7,7 @@ on:
     branches: [main, develop]
 
 env:
-  NODE_VERSION: '22.x'
+  BUN_VERSION: '1.3.14'
 
 jobs:
   test:
@@ -39,21 +39,25 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: server/package-lock.json
+          bun-version: ${{ env.BUN_VERSION }}
 
+      # Installed from the repository root: this is an npm-style workspace
+      # ("client" and "server"), and bun.lock at the root covers both. A
+      # frozen install fails loudly if the lockfile and package.json drift.
       - name: Install dependencies
-        run: npm ci
+        working-directory: .
+        run: bun install --frozen-lockfile
 
       - name: Run tests
-        run: npm run test:ci
+        run: bun run test:ci
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/agrax_test?sslmode=disable
-          REDIS_URL: redis://localhost:6379
+          # Database 1, matching .env.test: the suite enqueues real email jobs,
+          # which must never share a database with anything that has a worker.
+          REDIS_URL: redis://localhost:6379/1
           JWT_SECRET: test-secret-key-for-testing-only
           NODE_ENV: test
 

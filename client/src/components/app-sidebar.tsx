@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useRole } from "@/lib/role-context";
-import { roles } from "@/lib/mock-data";
+import { ROLES } from "@/lib/roles";
 import {
   Select,
   SelectContent,
@@ -293,8 +293,8 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {roles.map((r) => (
-              <SelectItem key={r} value={r}>{r}</SelectItem>
+            {ROLES.map((r) => (
+              <SelectItem key={r.slug} value={r.slug}>{r.label}</SelectItem>
             ))}
           </SelectContent>
         </Select>

@@ -3,8 +3,10 @@ import Redis from "ioredis";
 
 const REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
 
+// BullMQ's blocking consumers (Worker, QueueEvents) require maxRetriesPerRequest
+// to be null, and reject the connection outright otherwise.
 export const redis = new (Redis as any)(REDIS_URL, {
-  maxRetriesPerRequest: 3,
+  maxRetriesPerRequest: null,
   retryStrategy: (times: number) => Math.min(times * 100, 3000),
 });
 
@@ -45,16 +47,36 @@ export const emailQueue = new Queue<JobData>("emails", {
   },
 });
 
-export async function addJob(
-  queueName: "jobs" | "emails",
-  data: JobData,
-  options?: { delay?: number; priority?: number },
-) {
+export interface AddJobOptions {
+  delay?: number;
+  priority?: number;
+  jobId?: string;
+}
+
+export async function addJob(queueName: "jobs" | "emails", data: JobData, options?: AddJobOptions) {
   const queue = queueName === "jobs" ? jobQueue : emailQueue;
   return queue.add(data.type, data, options);
 }
 
-export async function addEmailJob(data: JobData, options?: { delay?: number }) {
+/**
+ * Registers (or updates) a recurring job.
+ *
+ * BullMQ 6 dropped the `repeat` option on `add()` in favour of job schedulers:
+ * passing `repeat` there is silently ignored, which leaves the job running once
+ * at startup and never again. `schedulerId` is stable, so a restart replaces the
+ * existing schedule rather than stacking duplicates.
+ */
+export async function scheduleRecurringJob(
+  queueName: "jobs" | "emails",
+  schedulerId: string,
+  pattern: string,
+  data: JobData,
+) {
+  const queue = queueName === "jobs" ? jobQueue : emailQueue;
+  return queue.upsertJobScheduler(schedulerId, { pattern }, { name: data.type, data });
+}
+
+export async function addEmailJob(data: JobData, options?: AddJobOptions) {
   return addJob("emails", data, options);
 }
 

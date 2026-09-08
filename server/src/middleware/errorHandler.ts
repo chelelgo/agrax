@@ -14,7 +14,12 @@ export class AppError extends Error {
 }
 
 export function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
-  console.error("Error:", err);
+  // Log strings only. Passing the error object itself to console.error lets
+  // Node's inspector walk it, and on some error shapes (ZodError among them)
+  // that throws inside util.inspect — which turned every validation failure
+  // into a 500 HTML crash page instead of a 400. `logError` has already
+  // recorded the structured version by this point.
+  console.error(`Error: ${err?.name ?? "Error"}: ${err?.message ?? "unknown"}`);
 
   if (err instanceof ZodError) {
     return res.status(400).json({

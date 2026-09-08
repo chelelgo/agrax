@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // TypeORM needs no design:type metadata here — every @Column declares an
+    // explicit `type` and every relation uses the lazy `() => Entity` form.
+    // Emitting it makes ts-jest's CommonJS output evaluate entity classes that
+    // reference each other before they are defined ("Cannot access
+    // 'LivestockGroup' before initialization").
+    "emitDecoratorMetadata": false
+  }
+}

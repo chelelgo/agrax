@@ -2,6 +2,9 @@ import { Router, Response } from "express";
 import { z } from "zod";
 import { AppDataSource } from "../config/data-source.js";
 import { OrganizationMember } from "../entities/OrganizationMember.js";
+import { Profile } from "../entities/Profile.js";
+import { Organization } from "../entities/Organization.js";
+import { Invitation, InvitationStatus } from "../entities/Invitation.js";
 import { OrgRole } from "../entities/enums.js";
 import {
   AuthenticatedRequest,
@@ -9,6 +12,8 @@ import {
   asyncHandler,
   AppError,
 } from "../middleware/index.js";
+import crypto from "crypto";
+import { queueInvitationEmail } from "../services/email/index.js";
 
 export const memberRoutes = Router();
 
@@ -43,38 +48,130 @@ memberRoutes.get(
   }),
 );
 
-// Invite member (placeholder - would integrate with email service)
+/** How long an invitation stays valid. */
+const INVITATION_TTL_DAYS = 7;
+
+// Invite a member by email. The address does not need an Agrax account yet:
+// the invitation is redeemed when they register or sign in from the link.
 memberRoutes.post(
   "/:organizationId/invite",
   requireOrgRoleFromParam("organizationId", OrgRole.OWNER, OrgRole.MANAGER),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const data = inviteMemberSchema.parse(req.body);
+    const organizationId = req.params.organizationId;
+    const email = data.email.toLowerCase();
 
-    // In a real app, you'd send an invitation email
-    // For now, we'll create the membership directly if user exists
-    // or create a pending invitation record
-
-    const existingMember = await AppDataSource.getRepository(OrganizationMember).findOne({
-      where: {
-        organizationId: req.params.organizationId,
-        userId: data.email,
-      },
+    const organization = await AppDataSource.getRepository(Organization).findOne({
+      where: { id: organizationId },
     });
-
-    if (existingMember) {
-      throw new AppError(409, "User is already a member");
+    if (!organization) {
+      throw new AppError(404, "Organization not found");
     }
 
-    const member = AppDataSource.getRepository(OrganizationMember).create({
-      organizationId: req.params.organizationId,
-      userId: data.email,
+    const profileRepo = AppDataSource.getRepository(Profile);
+    const invitee = await profileRepo.findOne({ where: { email } });
+
+    if (invitee) {
+      const existingMember = await AppDataSource.getRepository(OrganizationMember).findOne({
+        where: { organizationId, userId: invitee.id },
+      });
+      if (existingMember) {
+        throw new AppError(409, "User is already a member");
+      }
+    }
+
+    const invitationRepo = AppDataSource.getRepository(Invitation);
+
+    // Re-inviting the same address supersedes the previous pending invitation
+    // rather than leaving two live tokens for one seat.
+    await invitationRepo.update(
+      { organizationId, email, status: InvitationStatus.PENDING },
+      { status: InvitationStatus.REVOKED },
+    );
+
+    const token = crypto.randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + INVITATION_TTL_DAYS * 24 * 60 * 60 * 1000);
+
+    const invitation = invitationRepo.create({
+      organizationId,
+      email,
       role: data.role,
+      token,
+      status: InvitationStatus.PENDING,
       invitedBy: req.user!.id,
+      expiresAt,
+    });
+    await invitationRepo.save(invitation);
+
+    await queueInvitationEmail({
+      to: email,
+      organizationName: organization.name,
+      inviterName: req.user?.profile?.fullName ?? null,
+      role: data.role,
+      token,
+      expiresInDays: INVITATION_TTL_DAYS,
+      isNewUser: !invitee,
     });
 
-    await AppDataSource.getRepository(OrganizationMember).save(member);
+    // The token is deliberately not returned: possession of it grants access to
+    // the organization, and it belongs only in the invitee's inbox.
+    res.status(201).json({
+      id: invitation.id,
+      organizationId,
+      email,
+      role: invitation.role,
+      status: invitation.status,
+      expiresAt: invitation.expiresAt,
+      invitedExistingUser: !!invitee,
+    });
+  }),
+);
 
-    res.status(201).json(member);
+// List invitations for an organization.
+memberRoutes.get(
+  "/:organizationId/invitations",
+  requireOrgRoleFromParam("organizationId", OrgRole.OWNER, OrgRole.MANAGER),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const invitations = await AppDataSource.getRepository(Invitation).find({
+      where: { organizationId: req.params.organizationId },
+      order: { createdAt: "DESC" },
+    });
+
+    // Tokens never leave the server.
+    res.json(
+      invitations.map(({ token: _token, ...rest }) => ({
+        ...rest,
+        // Surface expiry without needing a background sweep.
+        status:
+          rest.status === InvitationStatus.PENDING && rest.expiresAt < new Date()
+            ? InvitationStatus.EXPIRED
+            : rest.status,
+      })),
+    );
+  }),
+);
+
+// Revoke a pending invitation.
+memberRoutes.delete(
+  "/:organizationId/invitations/:invitationId",
+  requireOrgRoleFromParam("organizationId", OrgRole.OWNER, OrgRole.MANAGER),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const invitationRepo = AppDataSource.getRepository(Invitation);
+    const invitation = await invitationRepo.findOne({
+      where: { id: req.params.invitationId, organizationId: req.params.organizationId },
+    });
+
+    if (!invitation) {
+      throw new AppError(404, "Invitation not found");
+    }
+    if (invitation.status !== InvitationStatus.PENDING) {
+      throw new AppError(409, `Invitation is already ${invitation.status}`);
+    }
+
+    invitation.status = InvitationStatus.REVOKED;
+    await invitationRepo.save(invitation);
+
+    res.status(204).send();
   }),
 );
 

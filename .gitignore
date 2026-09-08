@@ -34,3 +34,10 @@ dist-ssr
 # Test coverage
 coverage/
 *.lcov
+
+# Lockfiles: bun.lock at the repository root is the single source of truth.
+# npm in a workspace writes a root package-lock.json and ignores per-workspace
+# ones, so both are excluded to stop them reappearing.
+/package-lock.json
+client/package-lock.json
+server/package-lock.json
