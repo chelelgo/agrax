@@ -7,6 +7,7 @@ import {
   errorHandler,
   authMiddleware,
   authRateLimit,
+  loginRateLimit,
   userRateLimit,
   requestLogger,
   logError,
@@ -91,9 +92,25 @@ export function createApp(options: CreateAppOptions = {}): Express {
   });
 
   const limited = enableRateLimiting ? [userRateLimit()] : [];
-  const authLimited = enableRateLimiting ? [authRateLimit()] : [];
 
-  app.use("/api/auth", ...authLimited, authRoutes);
+  if (enableRateLimiting) {
+    // Only credential and account-email endpoints count as auth attempts.
+    // /me, /refresh, /logout and /profile run on ordinary page loads and must
+    // never push a signed-in user toward a lockout.
+    app.post("/api/auth/login", loginRateLimit());
+    app.post(
+      [
+        "/api/auth/register",
+        "/api/auth/forgot-password",
+        "/api/auth/reset-password",
+        "/api/auth/verify-email",
+        "/api/auth/resend-verification",
+      ],
+      authRateLimit(),
+    );
+  }
+
+  app.use("/api/auth", authRoutes);
   app.use("/api/organizations", authMiddleware, ...limited, organizationRoutes);
   app.use("/api/profiles", authMiddleware, ...limited, profileRoutes);
   app.use("/api/members", authMiddleware, ...limited, memberRoutes);

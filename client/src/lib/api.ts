@@ -305,17 +305,19 @@ export const api = {
       ...crud<Animal>("/livestock/animals"),
       healthLogs: (animalId: string, params?: Query) =>
         request<AnimalHealthLog[]>(`/livestock/animals/${animalId}/health-logs${qs(params)}`),
+      // New logs and production records are created on the org-wide routes,
+      // with the animal named in the body; there is no per-animal POST.
       addHealthLog: (animalId: string, data: Record<string, unknown>) =>
-        request<AnimalHealthLog>(`/livestock/animals/${animalId}/health-logs`, {
+        request<AnimalHealthLog>("/livestock/health-logs", {
           method: "POST",
-          body: JSON.stringify(data),
+          body: JSON.stringify({ ...data, animalId }),
         }),
       production: (animalId: string, params?: Query) =>
         request<AnimalProduction[]>(`/livestock/animals/${animalId}/production${qs(params)}`),
       addProduction: (animalId: string, data: Record<string, unknown>) =>
-        request<AnimalProduction>(`/livestock/animals/${animalId}/production`, {
+        request<AnimalProduction>("/livestock/production", {
           method: "POST",
-          body: JSON.stringify(data),
+          body: JSON.stringify({ ...data, animalId }),
         }),
     },
     healthLogs: (params?: Query) =>

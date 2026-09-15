@@ -1,7 +1,382 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/placeholder-page";
-import { HeartPulse } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { AppShell } from "@/components/app-shell";
+import { PageHeader, StatCard } from "@/components/ui-bits";
+import { AsyncState } from "@/components/async-state";
+import { useAnimalHealthLogs, useAnimals, useActiveOrganization } from "@/lib/domain-hooks";
+import { api } from "@/lib/api";
+import { dateInputToIso } from "@/lib/utils";
+import type { AnimalHealthLog, Animal, LivestockBreed } from "@/lib/api-types";
+import { HeartPulse, Plus, Search, Calendar, Pill, Stethoscope, Syringe } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { toast } from "sonner";
+
 export const Route = createFileRoute("/_authenticated/farm/livestock/health")({
   head: () => ({ meta: [{ title: "Health · Livestock" }] }),
-  component: () => <PlaceholderPage title="Health" description="Health checks, vaccinations and clinical history per animal." icon={HeartPulse} />,
+  component: HealthPage,
 });
+
+const logTypeOptions = [
+  "vaccination",
+  "treatment",
+  "checkup",
+  "insemination",
+  "quarantine",
+  "deworming",
+  "surgery",
+  "other",
+] as const;
+
+function HealthPage() {
+  const queryClient = useQueryClient();
+  const { organizationId } = useActiveOrganization();
+  const healthLogs = useAnimalHealthLogs();
+  const animals = useAnimals();
+
+  const logList = healthLogs.data ?? [];
+  const animalList = animals.data ?? [];
+
+  const totalLogs = logList.length;
+  const vaccinations = logList.filter((l) => l.logType.toLowerCase().includes("vaccin")).length;
+  const treatments = logList.filter((l) => l.logType.toLowerCase().includes("treat")).length;
+  const dueFollowUps = logList.filter(
+    (l) => l.followUpAt && new Date(l.followUpAt) <= new Date(),
+  ).length;
+
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [editingLog, setEditingLog] = useState<AnimalHealthLog | null>(null);
+  const [formData, setFormData] = useState({
+    animalId: "",
+    logType: "vaccination" as (typeof logTypeOptions)[number],
+    diagnosis: "",
+    treatment: "",
+    medications: "",
+    veterinarian: "",
+    cost: "",
+    loggedAt: new Date().toISOString().slice(0, 10),
+    followUpAt: "",
+    notes: "",
+  });
+
+  const toPayload = (data: typeof formData) => ({
+    organizationId,
+    logType: data.logType,
+    diagnosis: data.diagnosis || undefined,
+    treatment: data.treatment || undefined,
+    medications: data.medications.trim() ? [{ name: data.medications.trim() }] : undefined,
+    veterinarian: data.veterinarian || undefined,
+    cost: data.cost ? parseFloat(data.cost) : 0,
+    loggedAt: dateInputToIso(data.loggedAt),
+    followUpAt: data.followUpAt ? dateInputToIso(data.followUpAt) : undefined,
+    notes: data.notes || undefined,
+  });
+
+  const createLog = useMutation({
+    mutationFn: (data: typeof formData) =>
+      api.livestock.animals.addHealthLog(data.animalId, toPayload(data)),
+    onSuccess: () => {
+      toast.success("Health log added successfully");
+      queryClient.invalidateQueries({ queryKey: ["livestock", "health-logs"] });
+      queryClient.invalidateQueries({ queryKey: ["livestock", "animals"] });
+      setSheetOpen(false);
+      resetForm();
+    },
+    onError: (e: unknown) =>
+      toast.error(e instanceof Error ? e.message : "Failed to add health log"),
+  });
+
+  const updateLog = useMutation({
+    mutationFn: (data: typeof formData & { id: string }) =>
+      api.livestock.animals.addHealthLog(data.animalId, toPayload(data)),
+    onSuccess: () => {
+      toast.success("Health log updated successfully");
+      queryClient.invalidateQueries({ queryKey: ["livestock", "health-logs"] });
+      setSheetOpen(false);
+      setEditingLog(null);
+      resetForm();
+    },
+    onError: (e: unknown) =>
+      toast.error(e instanceof Error ? e.message : "Failed to update health log"),
+  });
+
+  const resetForm = () => {
+    setFormData({
+      animalId: "",
+      logType: "vaccination",
+      diagnosis: "",
+      treatment: "",
+      medications: "",
+      veterinarian: "",
+      cost: "",
+      loggedAt: new Date().toISOString().slice(0, 10),
+      followUpAt: "",
+      notes: "",
+    });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.animalId) {
+      toast.error("Please select an animal");
+      return;
+    }
+    if (!formData.loggedAt) {
+      toast.error("Log date is required");
+      return;
+    }
+    if (editingLog) {
+      updateLog.mutate({ ...formData, id: editingLog.id });
+    } else {
+      createLog.mutate(formData);
+    }
+  };
+
+  const openCreate = () => {
+    setEditingLog(null);
+    resetForm();
+    setSheetOpen(true);
+  };
+
+  const logTone = (t: string) => {
+    const v = t.toLowerCase();
+    if (v.includes("vaccin")) return "bg-success/15 text-success border-success/30";
+    if (v.includes("insemination") || v === "ai")
+      return "bg-primary/10 text-primary border-primary/30";
+    if (v.includes("quarantine")) return "bg-warning/20 text-warning-foreground border-warning/30";
+    return "bg-destructive/10 text-destructive border-destructive/30";
+  };
+
+  return (
+    <AppShell>
+      <PageHeader
+        title="Health Records"
+        subtitle="Health checks, vaccinations and clinical history per animal"
+        action={
+          <Button size="sm" className="gap-1.5" onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            Log Health Event
+          </Button>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard label="Total Records" value={`${totalLogs}`} icon={HeartPulse} tone="primary" />
+        <StatCard label="Vaccinations" value={`${vaccinations}`} icon={Syringe} tone="success" />
+        <StatCard label="Treatments" value={`${treatments}`} icon={Pill} tone="honey" />
+        <StatCard
+          label="Due Follow-ups"
+          value={`${dueFollowUps}`}
+          icon={Calendar}
+          tone="destructive"
+        />
+      </div>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="right" className="w-full sm:max-w-2xl">
+          <SheetHeader>
+            <SheetTitle>{editingLog ? "Edit Health Log" : "Log Health Event"}</SheetTitle>
+            <SheetDescription>
+              Record a health check, vaccination, treatment, or other event
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="animalId">Animal *</Label>
+              <Select
+                value={formData.animalId}
+                onValueChange={(v) => setFormData({ ...formData, animalId: v })}
+              >
+                <SelectTrigger id="animalId">
+                  <SelectValue placeholder="Select an animal" />
+                </SelectTrigger>
+                <SelectContent>
+                  {animalList.map((a) => (
+                    <SelectItem key={a.id} value={a.id}>
+                      {a.tagNumber} {a.name ? `(${a.name})` : ""} — {a.species}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="logType">Event Type *</Label>
+                <Select
+                  value={formData.logType}
+                  onValueChange={(v) => setFormData({ ...formData, logType: v as any })}
+                >
+                  <SelectTrigger id="logType">
+                    <SelectValue placeholder="Select type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {logTypeOptions.map((t) => (
+                      <SelectItem key={t} value={t}>
+                        {t.charAt(0).toUpperCase() + t.slice(1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="loggedAt">Date *</Label>
+                <Input
+                  id="loggedAt"
+                  type="date"
+                  value={formData.loggedAt}
+                  onChange={(e) => setFormData({ ...formData, loggedAt: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="followUpAt">Follow-up Date</Label>
+                <Input
+                  id="followUpAt"
+                  type="date"
+                  value={formData.followUpAt}
+                  onChange={(e) => setFormData({ ...formData, followUpAt: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="cost">Cost</Label>
+                <Input
+                  id="cost"
+                  type="number"
+                  step="0.01"
+                  value={formData.cost}
+                  onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
+                  placeholder="0.00"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="diagnosis">Diagnosis</Label>
+              <Input
+                id="diagnosis"
+                value={formData.diagnosis}
+                onChange={(e) => setFormData({ ...formData, diagnosis: e.target.value })}
+                placeholder="e.g., Mastitis, Foot rot"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="treatment">Treatment</Label>
+              <Textarea
+                id="treatment"
+                value={formData.treatment}
+                onChange={(e) => setFormData({ ...formData, treatment: e.target.value })}
+                placeholder="Treatment administered"
+                rows={2}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="medications">Medications</Label>
+              <Input
+                id="medications"
+                value={formData.medications}
+                onChange={(e) => setFormData({ ...formData, medications: e.target.value })}
+                placeholder="e.g., Penicillin 10ml IM"
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="veterinarian">Veterinarian</Label>
+                <Input
+                  id="veterinarian"
+                  value={formData.veterinarian}
+                  onChange={(e) => setFormData({ ...formData, veterinarian: e.target.value })}
+                  placeholder="Optional"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="notes">Notes</Label>
+              <Textarea
+                id="notes"
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                placeholder="Additional notes"
+                rows={2}
+              />
+            </div>
+            <SheetFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setSheetOpen(false);
+                  setEditingLog(null);
+                  resetForm();
+                }}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={createLog.isPending || updateLog.isPending}>
+                {createLog.isPending || updateLog.isPending
+                  ? "Saving..."
+                  : editingLog
+                    ? "Update"
+                    : "Log Event"}
+              </Button>
+            </SheetFooter>
+          </form>
+        </SheetContent>
+      </Sheet>
+
+      <div className="mt-6 rounded-2xl border border-border bg-card p-5">
+        <AsyncState
+          isLoading={healthLogs.isLoading}
+          error={healthLogs.error}
+          isEmpty={logList.length === 0}
+          emptyMessage="No health events logged"
+          emptyHint="Vaccinations, treatments and check-ups will appear here."
+        >
+          <ul className="divide-y divide-border">
+            {logList.map((l) => (
+              <li key={l.id} className="grid grid-cols-[auto_1fr_auto] items-start gap-3 py-3">
+                <Badge className={logTone(l.logType)}>{l.logType}</Badge>
+                <div className="min-w-0">
+                  <div className="font-medium">{l.animal?.tagNumber ?? "Unknown Animal"}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {l.diagnosis || l.treatment || l.notes || "—"}
+                  </div>
+                  {l.followUpAt && (
+                    <div className="text-xs text-warning-foreground flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      Follow-up {l.followUpAt.slice(0, 10)}
+                    </div>
+                  )}
+                  {l.veterinarian && (
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Stethoscope className="h-3 w-3" />
+                      {l.veterinarian}
+                    </div>
+                  )}
+                </div>
+                <span className="text-xs text-muted-foreground">{l.loggedAt.slice(0, 10)}</span>
+              </li>
+            ))}
+          </ul>
+        </AsyncState>
+      </div>
+    </AppShell>
+  );
+}

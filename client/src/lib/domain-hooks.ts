@@ -19,6 +19,8 @@ import type {
   InventoryTransaction,
   InventoryValuation,
   LaborSummary,
+  LivestockBreed,
+  LivestockGroup,
   LivestockSummary,
   Loan,
   Task,
@@ -134,6 +136,12 @@ export const useAnimalHealthLogs = (params: Query = {}) =>
 
 export const useAnimalProduction = (params: Query = {}) =>
   useOrgQuery<AnimalProduction[]>(["livestock", "production"], api.livestock.production, params);
+
+export const useLivestockBreeds = (params: Query = {}) =>
+  useOrgQuery<LivestockBreed[]>(["livestock", "breeds"], api.livestock.breeds.list, params);
+
+export const useLivestockGroups = (params: Query = {}) =>
+  useOrgQuery<LivestockGroup[]>(["livestock", "groups"], api.livestock.groups.list, params);
 
 // ===== Harvests =====
 

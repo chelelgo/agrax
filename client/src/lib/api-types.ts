@@ -186,7 +186,13 @@ export interface AnimalHealthLog {
   logType: string;
   diagnosis: string | null;
   treatment: string | null;
-  medications: Array<{ name: string; dose: string; duration: string }> | null;
+  medications: Array<{
+    name: string;
+    dosage?: string;
+    route?: string;
+    frequency?: string;
+    durationDays?: number;
+  }> | null;
   veterinarian: string | null;
   cost: Numeric;
   loggedBy: Uuid | null;

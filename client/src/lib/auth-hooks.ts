@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, clearAuth, getRefreshToken, setRefreshToken } from "@/lib/api";
+import { api, ApiError, clearAuth, getRefreshToken, setRefreshToken } from "@/lib/api";
 
 export type UserProfile = {
   id: string;
@@ -38,7 +38,11 @@ export function useAuthUser() {
     if (token) {
       api.auth.me()
         .then((data) => setUser(data))
-        .catch(() => clearAuth())
+        .catch((err) => {
+          // Only a rejected token ends the session. A rate limit, server error
+          // or dropped connection must not sign the user out.
+          if (err instanceof ApiError && err.status === 401) clearAuth();
+        })
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
@@ -57,8 +61,8 @@ export async function refreshAccessToken(): Promise<string | null> {
     localStorage.setItem("auth_token", accessToken);
     setRefreshToken(newRefreshToken);
     return accessToken;
-  } catch {
-    clearAuth();
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) clearAuth();
     return null;
   }
 }

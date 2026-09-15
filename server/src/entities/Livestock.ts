@@ -264,10 +264,10 @@ export class AnimalHealthLog {
   @Column({ type: "jsonb", nullable: true })
   declare medications: Array<{
     name: string;
-    dosage: string;
-    route: string;
-    frequency: string;
-    durationDays: number;
+    dosage?: string;
+    route?: string;
+    frequency?: string;
+    durationDays?: number;
   }> | null;
 
   @Column({ type: "text", nullable: true })

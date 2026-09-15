@@ -59,6 +59,8 @@ const createAnimalSchema = z.object({
   breedId: z.string().uuid().optional(),
   sex: z.nativeEnum(AnimalSex),
   dateOfBirth: z.string().date().optional(),
+  // For animals with no known date of birth; ignored when one is given.
+  ageDays: z.number().int().nonnegative().optional(),
   currentWeightKg: z.number().nonnegative().optional(),
   status: z.nativeEnum(AnimalStatus).optional(),
   motherId: z.string().uuid().optional(),
@@ -88,12 +90,14 @@ const createAnimalHealthLogSchema = z.object({
   logType: z.string().min(1).max(50),
   diagnosis: z.string().optional(),
   treatment: z.string().optional(),
+  // Only the drug name is required: health and breeding records capture
+  // medication as a quick free-text entry, with detail filled in when known.
   medications: z.array(z.object({
-    name: z.string(),
-    dosage: z.string(),
-    route: z.string(),
-    frequency: z.string(),
-    durationDays: z.number().int().positive(),
+    name: z.string().min(1),
+    dosage: z.string().optional(),
+    route: z.string().optional(),
+    frequency: z.string().optional(),
+    durationDays: z.number().int().positive().optional(),
   })).optional(),
   veterinarian: z.string().optional(),
   cost: z.number().nonnegative().optional(),
@@ -516,7 +520,7 @@ livestockRoutes.post(
       ...data,
       organizationId: orgId,
       dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : null,
-      ageDays: data.dateOfBirth ? Math.floor((Date.now() - new Date(data.dateOfBirth).getTime()) / (1000 * 60 * 60 * 24)) : null,
+      ageDays: data.dateOfBirth ? Math.floor((Date.now() - new Date(data.dateOfBirth).getTime()) / (1000 * 60 * 60 * 24)) : (data.ageDays ?? null),
     });
     await animalRepo.save(animal);
 
